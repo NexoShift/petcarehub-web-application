@@ -66,11 +66,27 @@
       {{ 'profiles.pets.registeredPets' | translate }}
     </div>
 
-    <div class="pets-grid">
-      @for (pet of petStore.pets(); track pet.id) {
+    <div id="active-pets" class="pets-grid">
+      @for (pet of petStore.activePets(); track pet.id) {
         <app-pet-card [pet]="pet" />
       }
     </div>
+
+    @if (petStore.archivedPets().length > 0) {
+      <section id="archived-pets" class="archived-section">
+        <h2>
+          <app-icon name="archive" [size]="18" />
+          {{ 'profiles.pets.archivedSection' | translate }}
+          <span class="archived-count">{{ petStore.archivedPets().length }}</span>
+        </h2>
+        <p>{{ 'profiles.pets.archivedSectionHint' | translate }}</p>
+        <div class="pets-grid">
+          @for (pet of petStore.archivedPets(); track pet.id) {
+            <app-pet-card [pet]="pet" />
+          }
+        </div>
+      </section>
+    }
 
   }
 </section>

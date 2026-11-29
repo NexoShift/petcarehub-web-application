@@ -1,5 +1,5 @@
 
-<mat-card class="pet-card">
+<mat-card class="pet-card" [class.archived]="pet().isArchived">
   <div class="pet-photo">
     @if (pet().profileImageUrl) {
       <img
@@ -18,6 +18,9 @@
       <div>
         <h3>{{ pet().name }}</h3>
         <span class="pet-code">{{ pet().petCode }}</span>
+        @if (pet().isArchived) {
+          <span class="archived-badge">{{ 'profiles.pets.archivedBadge' | translate }}</span>
+        }
       </div>
 
       <span class="species-badge">

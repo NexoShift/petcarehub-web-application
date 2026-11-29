@@ -57,15 +57,72 @@
              [queryParams]="{ petId: pet()!.id }">
             {{ 'profiles.pets.seeExams' | translate }}
           </a>
-          <button
-            mat-stroked-button
-            (click)="startEditing()"
-          >
-            {{ 'profiles.pets.edit' | translate }}
-          </button>
+          @if (!pet()!.isArchived) {
+            <button
+              id="pet-edit"
+              mat-stroked-button
+              (click)="startEditing()"
+            >
+              {{ 'profiles.pets.edit' | translate }}
+            </button>
+            <button
+              id="pet-archive"
+              mat-stroked-button
+              class="archive-button"
+              [disabled]="petStore.loading() || confirmingArchive()"
+              (click)="confirmingArchive.set(true)"
+            >
+              <app-icon name="archive" [size]="17" />
+              {{ 'profiles.pets.archive' | translate }}
+            </button>
+          }
         </div>
       }
     </header>
+
+    @if (pet()!.isArchived) {
+      <div id="pet-archived-banner" class="archive-panel archived" role="status">
+        <app-icon name="archive" [size]="22" />
+        <div>
+          <strong>{{ 'profiles.pets.archivedTitle' | translate }}</strong>
+          <p>
+            @if (pet()!.archivedAt) {
+              {{ 'profiles.pets.archivedOn' | translate: { date: (pet()!.archivedAt | date: 'dd/MM/yyyy') } }}
+            }
+            {{ 'profiles.pets.archivedHint' | translate }}
+          </p>
+        </div>
+        <button
+          id="pet-restore"
+          mat-flat-button
+          [disabled]="petStore.loading()"
+          (click)="restorePet()"
+        >
+          {{ 'profiles.pets.restore' | translate }}
+        </button>
+      </div>
+    } @else if (confirmingArchive()) {
+      <div id="pet-archive-confirm" class="archive-panel" role="alertdialog" aria-labelledby="pet-archive-question">
+        <app-icon name="alert" [size]="22" />
+        <div>
+          <strong id="pet-archive-question">{{ 'profiles.pets.archiveQuestion' | translate: { name: pet()!.name } }}</strong>
+          <p>{{ 'profiles.pets.archiveHint' | translate }}</p>
+        </div>
+        <div class="archive-actions">
+          <button mat-stroked-button (click)="confirmingArchive.set(false)">
+            {{ 'profiles.pets.cancel' | translate }}
+          </button>
+          <button
+            id="pet-archive-confirm-button"
+            mat-flat-button
+            [disabled]="petStore.loading()"
+            (click)="archivePet()"
+          >
+            {{ 'profiles.pets.archiveConfirm' | translate }}
+          </button>
+        </div>
+      </div>
+    }
 
     <div class="detail-grid">
 
@@ -91,15 +148,17 @@
           (change)="onImageSelected($event)"
         />
 
-        <button
-          mat-stroked-button
-          class="change-photo"
-          [disabled]="uploadingImage() || petStore.loading()"
-          (click)="imageInput.click()"
-        >
-          <app-icon name="image" [size]="18" />
-          {{ 'profiles.pets.changePhoto' | translate }}
-        </button>
+        @if (!pet()!.isArchived) {
+          <button
+            mat-stroked-button
+            class="change-photo"
+            [disabled]="uploadingImage() || petStore.loading()"
+            (click)="imageInput.click()"
+          >
+            <app-icon name="image" [size]="18" />
+            {{ 'profiles.pets.changePhoto' | translate }}
+          </button>
+        }
       </mat-card>
 
       <mat-card class="information-card">

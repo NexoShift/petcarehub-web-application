@@ -1,5 +1,7 @@
 
 import { Component, computed, effect, inject, signal, DestroyRef } from '@angular/core';
+import { DatePipe } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
 
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -29,6 +31,7 @@ import { Icon } from '../../../../shared/presentation/components/icon/icon';
 @Component({
   selector: 'app-pet-detail',
   imports: [
+    DatePipe,
     RouterLink,
     MatButtonModule,
     MatCardModule,
@@ -59,6 +62,8 @@ export class PetDetail {
   protected readonly editing = signal(false);
   protected readonly uploadingImage = signal(false);
   protected readonly invalidId = signal(false);
+  /** The owner pressed "Archivar" and must confirm it on the page. */
+  protected readonly confirmingArchive = signal(false);
 
   protected readonly pet = this.petStore.selectedPet;
 
@@ -82,6 +87,7 @@ export class PetDetail {
       const petId = Number(params.get('petId'));
 
       this.editing.set(false);
+      this.confirmingArchive.set(false);
 
       if (!Number.isSafeInteger(petId) || petId <= 0) {
         this.invalidId.set(true);
@@ -98,7 +104,7 @@ export class PetDetail {
    * Enables pet information editing.
    */
   protected startEditing(): void {
-    if (this.canViewPet()) {
+    if (this.canViewPet() && !this.pet()?.isArchived) {
       this.editing.set(true);
     }
   }
@@ -144,7 +150,14 @@ export class PetDetail {
 
     const pet = this.pet();
 
-    if (!image || !pet || !this.canViewPet() || this.uploadingImage() || this.petStore.loading()) {
+    if (
+      !image ||
+      !pet ||
+      pet.isArchived ||
+      !this.canViewPet() ||
+      this.uploadingImage() ||
+      this.petStore.loading()
+    ) {
       return;
     }
 
@@ -165,6 +178,51 @@ export class PetDetail {
       error: () => {
         this.uploadingImage.set(false);
         this.notify('profiles.pets.imageError');
+      },
+    });
+  }
+
+  /**
+   * Archives the pet after the owner confirms it. The history stays and the plan gets a free
+   * place.
+   */
+  protected archivePet(): void {
+    const pet = this.pet();
+
+    if (!pet || pet.isArchived || !this.canViewPet() || this.petStore.loading()) {
+      return;
+    }
+
+    this.petStore.archive(pet.id).subscribe({
+      next: () => {
+        this.confirmingArchive.set(false);
+        this.notify('profiles.pets.archived');
+      },
+      error: (error: HttpErrorResponse) => {
+        this.confirmingArchive.set(false);
+        this.notify(error.status === 409 ? 'profiles.pets.alreadyArchived' : 'profiles.pets.archiveError');
+      },
+    });
+  }
+
+  /**
+   * Restores an archived pet. Without room in the plan the API answers 409 and the plan notice
+   * offers "Ver planes".
+   */
+  protected restorePet(): void {
+    const pet = this.pet();
+
+    if (!pet || !pet.isArchived || !this.canViewPet() || this.petStore.loading()) {
+      return;
+    }
+
+    this.petStore.restore(pet.id).subscribe({
+      next: () => this.notify('profiles.pets.restored'),
+      error: (error: HttpErrorResponse) => {
+        // The plan notice already explains a missing plan (403) or a full plan (409).
+        if (error.status !== 403 && error.status !== 409) {
+          this.notify('profiles.pets.restoreError');
+        }
       },
     });
   }

@@ -419,7 +419,7 @@
 
           @for (pet of filteredPatients(); track pet.id) {
 
-            <article class="patient-card">
+            <article class="patient-card" [class.archived]="pet.isArchived">
 
               <div class="patient-avatar">
 
@@ -441,6 +441,12 @@
                 <span class="species-label">
                   {{ speciesKey(pet.species) | translate }}
                 </span>
+
+                @if (pet.isArchived) {
+                  <span class="archived-label">
+                    {{ 'profiles.clinicPatients.archived' | translate }}
+                  </span>
+                }
 
                 <div class="detail-line">
                   <span>

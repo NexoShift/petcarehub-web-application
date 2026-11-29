@@ -347,7 +347,10 @@ export class ClinicPatients {
             break;
 
           case 409:
-            this.registrationError.set('alreadyRegistered');
+            // API 2.1.0: an archived pet cannot be registered as a patient.
+            this.registrationError.set(
+              isArchivedPetConflict(error) ? 'petArchived' : 'alreadyRegistered',
+            );
             break;
 
           default:
@@ -358,3 +361,9 @@ export class ClinicPatients {
   }
 }
 
+/** The API answers 409 both for a pet already registered and for an archived pet. */
+function isArchivedPetConflict(error: HttpErrorResponse): boolean {
+  const body = error.error as { message?: unknown } | null | undefined;
+  const text = `${typeof body?.message === 'string' ? body.message : ''} ${error.message ?? ''}`;
+  return /is archived/i.test(text);
+}

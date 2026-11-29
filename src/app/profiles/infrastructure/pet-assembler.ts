@@ -22,6 +22,8 @@ export class PetAssembler {
       resource.birthDate,
       resource.sex,
       resource.profileImageUrl,
+      resource.status ?? 'ACTIVE',
+      resource.archivedAt ?? null,
     );
   }
 

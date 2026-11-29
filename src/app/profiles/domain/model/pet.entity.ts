@@ -1,4 +1,5 @@
 import { PetSex } from './pet-sex';
+import { PetStatus } from './pet-status';
 import { Species } from './species';
 
 /**
@@ -15,5 +16,12 @@ export class Pet {
     readonly birthDate: string | null,
     readonly sex: PetSex | null,
     readonly profileImageUrl: string | null,
+    readonly status: PetStatus = 'ACTIVE',
+    readonly archivedAt: string | null = null,
   ) {}
+
+  /** The owner archived it: only its history can be read. */
+  get isArchived(): boolean {
+    return this.status === 'ARCHIVED';
+  }
 }

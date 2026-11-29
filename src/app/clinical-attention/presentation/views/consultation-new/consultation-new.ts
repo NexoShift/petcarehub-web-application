@@ -97,7 +97,8 @@ export class ConsultationNew implements OnInit {
         this.clinic.set(clinic);
         this.form.controls.clinicId.setValue(clinic.id);
         this.profiles.getPatientsByClinicId(clinic.id).subscribe({
-          next: pets => this.patients.set(pets),
+          // Archived pets (API 2.1.0) cannot start new consultations.
+          next: pets => this.patients.set(pets.filter(pet => !pet.isArchived)),
           error: () => this.loadError.set(true),
         });
         this.profiles.getConsultingRoomsByClinicId(clinic.id).subscribe({
