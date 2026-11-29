@@ -141,11 +141,18 @@ export interface ErrorContext {
   conflict?: ClinicalAttentionErrorCode;
 }
 
-/** Translates an HTTP status into a domain error. `details` are the pending items of a 409. */
+/** The API answers 409 when a consultation is opened for an archived pet (API 2.1.0). */
+const ARCHIVED_PET = /is archived/i;
+
+/**
+ * Translates an HTTP status into a domain error. `details` are the pending items of a 409 and
+ * `message` is the API message, used to tell an archived pet apart from other conflicts.
+ */
 export function toClinicalAttentionError(
   status: number,
   details: readonly string[] = [],
   context: ErrorContext = {},
+  message = '',
 ): ClinicalAttentionError {
   switch (status) {
     case 400:
@@ -159,6 +166,9 @@ export function toClinicalAttentionError(
         context.notFound ?? ClinicalAttentionErrorCode.ConsultationNotFound,
       );
     case 409: {
+      if (ARCHIVED_PET.test(message)) {
+        return new ClinicalAttentionError(ClinicalAttentionErrorCode.PetArchived);
+      }
       // Completing answers 409 with the pending items; without them the state simply changed
       const incomplete =
         context.conflict === ClinicalAttentionErrorCode.IncompleteConsultation &&

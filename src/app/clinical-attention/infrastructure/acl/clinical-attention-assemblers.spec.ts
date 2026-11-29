@@ -130,6 +130,25 @@ describe('toClinicalAttentionError', () => {
     expect(toClinicalAttentionError(status).code).toBe(code);
   });
 
+  it('tells an archived pet apart from other conflicts by the API message', () => {
+    expect(
+      toClinicalAttentionError(
+        409,
+        [],
+        { conflict: ClinicalAttentionErrorCode.PetHasOpenConsultation },
+        'Pet 7 is archived. Restore it first',
+      ).code,
+    ).toBe(ClinicalAttentionErrorCode.PetArchived);
+    expect(
+      toClinicalAttentionError(
+        409,
+        [],
+        { conflict: ClinicalAttentionErrorCode.PetHasOpenConsultation },
+        'Pet 7 already has an open clinical consultation.',
+      ).code,
+    ).toBe(ClinicalAttentionErrorCode.PetHasOpenConsultation);
+  });
+
   it('uses the context of the operation for a 404 and a 409', () => {
     expect(
       toClinicalAttentionError(404, [], { notFound: ClinicalAttentionErrorCode.PetNotFound }).code,

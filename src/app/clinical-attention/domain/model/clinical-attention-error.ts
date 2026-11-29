@@ -9,6 +9,8 @@ export enum ClinicalAttentionErrorCode {
   InvalidConsultationState = 'clinicalAttention.errors.invalidConsultationState',
   IncompleteConsultation = 'clinicalAttention.errors.incompleteConsultation',
   DiagnosisConflict = 'clinicalAttention.errors.diagnosisConflict',
+  PetHasOpenConsultation = 'clinicalAttention.errors.petHasOpenConsultation',
+  PetArchived = 'clinicalAttention.errors.petArchived',
   NotAllowed = 'clinicalAttention.errors.notAllowed',
   SessionExpired = 'clinicalAttention.errors.sessionExpired',
   Unexpected = 'clinicalAttention.errors.unexpected',

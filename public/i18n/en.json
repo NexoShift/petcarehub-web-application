@@ -1398,6 +1398,8 @@
       "invalidConsultationState": "The consultation has already changed state. Reload the page.",
       "incompleteConsultation": "Some data is still missing to complete the consultation:",
       "diagnosisConflict": "A current primary diagnosis already exists or this diagnosis was already reevaluated. Reload the consultation.",
+      "petHasOpenConsultation": "This pet already has an open consultation. Complete or cancel it before opening another one.",
+      "petArchived": "The owner archived this pet. New consultations cannot be opened.",
       "notAllowed": "Only the veterinarian in charge of the consultation can do this.",
       "sessionExpired": "Your session expired. Sign in again.",
       "unexpected": "An unexpected error occurred. Please try again.",

@@ -1398,6 +1398,8 @@
       "invalidConsultationState": "La consulta ya cambió de estado. Recarga la página.",
       "incompleteConsultation": "Aún faltan datos para finalizar la consulta:",
       "diagnosisConflict": "Ya existe un diagnóstico principal vigente o este diagnóstico ya fue reevaluado. Recarga la consulta.",
+      "petHasOpenConsultation": "Esta mascota ya tiene una consulta abierta. Finalízala o cancélala antes de abrir otra.",
+      "petArchived": "Esta mascota está archivada por su dueño. No se pueden abrir consultas nuevas.",
       "notAllowed": "Solo el veterinario a cargo de la consulta puede hacer esto.",
       "sessionExpired": "Tu sesión expiró. Vuelve a iniciar sesión.",
       "unexpected": "Ocurrió un error inesperado. Inténtalo otra vez.",
