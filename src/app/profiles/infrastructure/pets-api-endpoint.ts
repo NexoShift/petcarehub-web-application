@@ -109,6 +109,30 @@ export class PetsApiEndpoint {
   }
 
   /**
+   * Archives a pet of the authenticated owner. Its history is kept.
+   *
+   * @param petId - The pet identifier.
+   * @returns The archived pet.
+   */
+  archive(petId: number): Observable<Pet> {
+    return this.http
+      .put<PetResource>(`${this.endpointUrl}/${petId}/archive`, {})
+      .pipe(map((resource) => PetAssembler.toEntityFromResource(resource)));
+  }
+
+  /**
+   * Restores an archived pet. It counts again for the plan limit.
+   *
+   * @param petId - The pet identifier.
+   * @returns The restored pet.
+   */
+  restore(petId: number): Observable<Pet> {
+    return this.http
+      .put<PetResource>(`${this.endpointUrl}/${petId}/restore`, {})
+      .pipe(map((resource) => PetAssembler.toEntityFromResource(resource)));
+  }
+
+  /**
    * Replaces a pet's profile image.
    *
    * @param petId - The pet identifier.

@@ -67,7 +67,7 @@ export class ExamRequest implements OnInit {
   protected readonly form = inject(NonNullableFormBuilder).group({
     consultationId: [null as number | null, [Validators.required, Validators.min(1)]],
     type: [null as ExamType | null, Validators.required],
-    indication: ['', Validators.maxLength(INDICATION_MAX_LENGTH)],
+    indication: ['', [Validators.required, Validators.pattern(/\S/), Validators.maxLength(INDICATION_MAX_LENGTH)]],
   });
 
   ngOnInit(): void {

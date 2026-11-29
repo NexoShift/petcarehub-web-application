@@ -138,6 +138,20 @@ export class ProfileApi {
     return this.petsEndpoint.updateImage(petId, image);
   }
 
+  /**
+   * Archives a pet of the authenticated owner.
+   */
+  archivePet(petId: number): Observable<Pet> {
+    return this.petsEndpoint.archive(petId);
+  }
+
+  /**
+   * Restores an archived pet of the authenticated owner.
+   */
+  restorePet(petId: number): Observable<Pet> {
+    return this.petsEndpoint.restore(petId);
+  }
+
   // --------------------------------------------------
   // Clinics
   // --------------------------------------------------

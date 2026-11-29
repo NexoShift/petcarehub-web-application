@@ -71,4 +71,20 @@ export class IamApi {
     return this.http.get<UserResponse[]>(`${this.baseUrl}/accounts/${accountId}/users`);
   }
 
+  /**
+   * Activates a member of the clinic account (only the holder). With API 2.1.0 it needs a free
+   * veterinarian seat in the plan (409 when the plan is full).
+   */
+  activateUser(userId: number): Observable<UserResponse> {
+    return this.http.put<UserResponse>(`${this.baseUrl}/users/${userId}/activate`, {});
+  }
+
+  /**
+   * Deactivates a member of the clinic account (only the holder). The member can no longer sign
+   * in and frees a veterinarian seat of the plan.
+   */
+  deactivateUser(userId: number): Observable<UserResponse> {
+    return this.http.put<UserResponse>(`${this.baseUrl}/users/${userId}/deactivate`, {});
+  }
+
 }

@@ -193,7 +193,10 @@ export class DashboardApi {
 
     const quota = this.aiQuotaOf(user.accountId);
     const owner = await firstValueFrom(this.profiles.getPetOwnerByUserId(user.id));
-    const pets = await safe(firstValueFrom(this.profiles.getPetsByOwnerId(owner.id)), [] as Pet[]);
+    // Archived pets (API 2.1.0) keep their history but leave the panel.
+    const pets = (
+      await safe(firstValueFrom(this.profiles.getPetsByOwnerId(owner.id)), [] as Pet[])
+    ).filter((pet) => !pet.isArchived);
 
     const data = await Promise.all(
       pets.map(async (pet) => ({

@@ -7,6 +7,25 @@ and this project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-11-28
+
+Business fixes of API 2.1.0.
+
+### Added
+- **Profiles & Organization**
+  - Owners archive and restore a pet from its detail page. Archived pets are listed apart, keep their history, cannot be edited and leave the owner dashboard. Clinics see them marked in their patients and cannot pick them for a new consultation.
+  - The clinic holder activates and deactivates members. An inactive veterinarian frees a seat of the plan; activating them again needs a free seat.
+- **Subscriptions**
+  - Before paying, the account can switch to another plan. After a cancellation or expiration, it can subscribe again from the plans page.
+
+### Changed
+- **Clinical Exams**: the indication is required when requesting an exam (API 2.1.0 answers 400 without it).
+- **BREAKING**: this version needs API 2.1.0 or later.
+
+### Fixed
+- **Clinical Attention**: opening a consultation for a pet that already has an open one, or for an archived pet, now explains why instead of asking to reload the page.
+- **Profiles & Organization**: registering an archived pet as a patient no longer says that it is already registered.
+
 ## [2.0.1] - 2026-11-26
 
 ### Fixed
@@ -137,7 +156,9 @@ First stable release, delivered at the end of **Sprint 1**.
 ### Changed
 - Upgraded to Angular 22.2.5, Angular Material and CDK 22.2.7, Vitest 5 and jsdom 31.
 
-[Unreleased]: https://github.com/NexoShift/petcarehub-web-application/compare/v2.0.0...develop
+[Unreleased]: https://github.com/NexoShift/petcarehub-web-application/compare/v2.1.0...develop
+[2.1.0]: https://github.com/NexoShift/petcarehub-web-application/compare/v2.0.1...v2.1.0
+[2.0.1]: https://github.com/NexoShift/petcarehub-web-application/compare/v2.0.0...v2.0.1
 [2.0.0]: https://github.com/NexoShift/petcarehub-web-application/compare/v1.4.0...v2.0.0
 [1.4.0]: https://github.com/NexoShift/petcarehub-web-application/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/NexoShift/petcarehub-web-application/compare/v1.2.0...v1.3.0

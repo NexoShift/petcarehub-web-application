@@ -11,13 +11,19 @@ function fileOf(type: string, size: number): File {
 }
 
 describe('clinical exams commands', () => {
-  it('trims an empty indication to null', () => {
-    const command = new RequestClinicalExamCommand(12, ExamType.Radiography, '   ');
-    expect(command.indication).toBeNull();
+  it('trims the indication', () => {
+    const command = new RequestClinicalExamCommand(12, ExamType.Radiography, '  Tos crónica  ');
+    expect(command.indication).toBe('Tos crónica');
+  });
+
+  it('rejects a request without indication', () => {
+    expect(() => new RequestClinicalExamCommand(12, ExamType.Radiography, '   ')).toThrowError(
+      ClinicalExamsErrorCode.InvalidRequest,
+    );
   });
 
   it('rejects a request without a valid consultation', () => {
-    expect(() => new RequestClinicalExamCommand(0, ExamType.Other, null)).toThrowError(
+    expect(() => new RequestClinicalExamCommand(0, ExamType.Other, 'Control')).toThrowError(
       ClinicalExamsErrorCode.InvalidRequest,
     );
   });

@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   DestroyRef,
   inject,
   OnInit,
@@ -64,6 +65,24 @@ export class SubscriptionManagement implements OnInit {
   protected readonly welcome = this.route.snapshot.queryParamMap.has('welcome');
 
   private readonly dialog = inject(MatDialog);
+
+  /** Text of the plan buttons for the current catalog mode. */
+  protected readonly planButtonKey = computed(() => {
+    switch (this.store.catalogMode()) {
+      case 'change':
+        return 'subscriptions.changePlan.choose';
+      case 'resubscribe':
+        return 'subscriptions.resubscribe.choose';
+      default:
+        return 'subscriptions.subscribe';
+    }
+  });
+
+  /** The plan already chosen and waiting for payment: it is paid from the subscription card. */
+  protected isChosenPendingPlan(planId: number): boolean {
+    const subscription = this.store.subscription();
+    return subscription?.isPending === true && subscription.planId === planId;
+  }
 
   private readonly destroyRef = inject(DestroyRef);
 

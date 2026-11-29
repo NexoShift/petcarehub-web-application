@@ -207,6 +207,19 @@
                 <span class="account-member-status" [class.active]="member.isActive">
                   {{(member.isActive ? 'profiles.clinicUsers.active' : 'profiles.clinicUsers.inactive') | translate }}
                 </span>
+                @if (!member.isHolder) {
+                  <button
+                    mat-stroked-button
+                    type="button"
+                    class="member-status-button"
+                    [class.deactivate]="member.isActive"
+                    [id]="'member-status-' + member.id"
+                    [disabled]="iamStore.changingMemberId() !== null"
+                    (click)="toggleMemberStatus(member)"
+                  >
+                    {{ (member.isActive ? 'profiles.clinicUsers.deactivate' : 'profiles.clinicUsers.activate') | translate }}
+                  </button>
+                }
               </div>
             }
           </div>

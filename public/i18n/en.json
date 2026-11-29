@@ -345,7 +345,8 @@
       "loadExams": "View exams",
       "type": "Exam type",
       "typeRequired": "Choose the exam type",
-      "indication": "Indication (optional)",
+      "indication": "Indication",
+      "indicationRequired": "Write why you request the exam",
       "submit": "Request exam",
       "requested": "Exam requested",
       "listTitle": "Consultation exams",
@@ -907,7 +908,23 @@
       "noClinics": "Not registered at any clinic yet",
       "noClinicsHint": "Share your pet code with the clinic so it can register it as a patient.",
       "seeConsultations": "See consultations",
-      "seeExams": "See exams"
+      "seeExams": "See exams",
+      "archive": "Archive",
+      "archiveQuestion": "Archive {{name}}?",
+      "archiveHint": "Use it if the pet died or is no longer with you. Its history is kept, it stops counting for your plan, and new consultations and profile changes are no longer possible. You can restore it at any time.",
+      "archiveConfirm": "Yes, archive",
+      "archived": "Pet archived",
+      "alreadyArchived": "This pet was already archived.",
+      "archiveError": "Unable to archive the pet.",
+      "restore": "Restore",
+      "restored": "Pet restored",
+      "restoreError": "Unable to restore the pet.",
+      "archivedTitle": "Archived pet",
+      "archivedOn": "Archived on {{date}}.",
+      "archivedHint": "Its history can be read, but it cannot be edited or start new consultations. Once restored it counts for your plan again.",
+      "archivedBadge": "Archived",
+      "archivedSection": "Archived",
+      "archivedSectionHint": "They do not count for your plan. Their history is kept."
     },
     "clinic": {
       "title": "My clinic",
@@ -1023,7 +1040,12 @@
       "holder": "Clinic administrator",
       "member": "Veterinarian member",
       "active": "Active",
-      "inactive": "Inactive"
+      "inactive": "Inactive",
+      "activate": "Activate",
+      "deactivate": "Deactivate",
+      "memberActivated": "Member activated. They take a plan seat again.",
+      "memberDeactivated": "Member deactivated. They can no longer sign in and freed a plan seat.",
+      "memberStatusError": "Unable to change the member status."
     },
     "veterinarianForm": {
       "personalTitle": "Personal information",
@@ -1153,7 +1175,9 @@
       "registered": "The pet was successfully registered as a clinic patient.",
       "registerNotAuthorized": "The code does not match this pet or you are not allowed to register patients in this clinic.",
       "petUnavailable": "The clinic or pet is no longer available.",
-      "registerError": "Unable to register the pet as a clinic patient."
+      "registerError": "Unable to register the pet as a clinic patient.",
+      "petArchived": "The owner archived this pet. It cannot be registered as a patient.",
+      "archived": "Archived by the owner"
     },
     "consultingRooms": {
       "back": "Back to my clinic",
@@ -1341,7 +1365,18 @@
     "onboarding": {
       "welcome": "Last step: choose your plan. Without an active plan you cannot register pets or veterinarians or use the AI."
     },
-    "checkoutStillPending": "Stripe has not confirmed your payment yet. Tap Refresh in a moment; if you paid, the plan will activate by itself."
+    "checkoutStillPending": "Stripe has not confirmed your payment yet. Tap Refresh in a moment; if you paid, the plan will activate by itself.",
+    "changePlan": {
+      "title": "Prefer another plan?",
+      "description": "You have not paid yet: you can change the plan and pay the new one. The previous payment link stops working.",
+      "chosen": "Chosen plan",
+      "choose": "Switch to this plan"
+    },
+    "resubscribe": {
+      "title": "Subscribe again",
+      "description": "Your subscription ended. Choose a plan to keep using PetCare Hub; your data is kept.",
+      "choose": "Choose this plan"
+    }
   },
   "clinicalAttention": {
     "close": "Close",
@@ -1397,6 +1432,8 @@
       "invalidConsultationState": "The consultation has already changed state. Reload the page.",
       "incompleteConsultation": "Some data is still missing to complete the consultation:",
       "diagnosisConflict": "A current primary diagnosis already exists or this diagnosis was already reevaluated. Reload the consultation.",
+      "petHasOpenConsultation": "This pet already has an open consultation. Complete or cancel it before opening another one.",
+      "petArchived": "The owner archived this pet. New consultations cannot be opened.",
       "notAllowed": "Only the veterinarian in charge of the consultation can do this.",
       "sessionExpired": "Your session expired. Sign in again.",
       "unexpected": "An unexpected error occurred. Please try again.",
