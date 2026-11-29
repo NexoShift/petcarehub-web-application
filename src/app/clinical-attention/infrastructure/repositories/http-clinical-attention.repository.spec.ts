@@ -223,6 +223,25 @@ describe('HttpClinicalAttentionRepository', () => {
       expect(error.details).toEqual(['anamnesis', 'primaryDiagnosis']);
     });
 
+    it.each([
+      [
+        'Pet 20 already has an open clinical consultation. Complete or cancel it before opening a new one',
+        ClinicalAttentionErrorCode.PetHasOpenConsultation,
+      ],
+      ['Pet 20 is archived. Restore it first', ClinicalAttentionErrorCode.PetArchived],
+    ])('explains a 409 when creating: %s', async (message, code) => {
+      const result = failWith(
+        repository.create(new CreateClinicalConsultationCommand(20, 3, null, 'Control')),
+      );
+
+      http.expectOne(consultationsUrl).flush(
+        { status: 409, error: 'Conflict', message, path: '', timestamp: '', details: [] },
+        { status: 409, statusText: 'Conflict' },
+      );
+
+      expect((await result).code).toBe(code);
+    });
+
     it('says the pet does not exist when creating answers 404', async () => {
       const result = failWith(
         repository.create(new CreateClinicalConsultationCommand(999, 3, null, 'Control')),

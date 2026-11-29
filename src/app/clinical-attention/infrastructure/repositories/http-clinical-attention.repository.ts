@@ -43,8 +43,10 @@ export class HttpClinicalAttentionRepository implements ClinicalAttentionReposit
       consultingRoomId: command.consultingRoomId,
       reason: command.reason,
     };
+    // 409: the pet already has a consultation CREATED or IN_PROGRESS, or it is archived.
     return this.read(this.http.post<ClinicalConsultationResponse>(this.consultationsUrl, body), {
       notFound: ClinicalAttentionErrorCode.PetNotFound,
+      conflict: ClinicalAttentionErrorCode.PetHasOpenConsultation,
     });
   }
 
@@ -194,7 +196,12 @@ export class HttpClinicalAttentionRepository implements ClinicalAttentionReposit
       return await firstValueFrom(request);
     } catch (error) {
       const apiError = error as Partial<ApiError>;
-      throw toClinicalAttentionError(apiError.status ?? 0, apiError.details ?? [], context);
+      throw toClinicalAttentionError(
+        apiError.status ?? 0,
+        apiError.details ?? [],
+        context,
+        apiError.message ?? '',
+      );
     }
   }
 }
