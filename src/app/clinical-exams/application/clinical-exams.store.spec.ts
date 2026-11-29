@@ -56,7 +56,7 @@ describe('ClinicalExamsStore', () => {
   it('adds the requested exam to the consultation exams', async () => {
     repository.request.mockResolvedValue(exam(1, ExamStatus.Requested));
 
-    const saved = await store.request(new RequestClinicalExamCommand(10, ExamType.Ultrasound, ''));
+    const saved = await store.request(new RequestClinicalExamCommand(10, ExamType.Ultrasound, 'Dolor abdominal'));
 
     expect(saved).toBe(true);
     expect(store.consultationExams().map((current) => current.id)).toEqual([1]);
@@ -105,7 +105,7 @@ describe('ClinicalExamsStore', () => {
       new ClinicalExamsError(ClinicalExamsErrorCode.ConsultationNotAvailable),
     );
 
-    const saved = await store.request(new RequestClinicalExamCommand(99, ExamType.Other, null));
+    const saved = await store.request(new RequestClinicalExamCommand(99, ExamType.Other, 'Control'));
 
     expect(saved).toBe(false);
     expect(store.error()).toBe(ClinicalExamsErrorCode.ConsultationNotAvailable);
