@@ -1040,7 +1040,12 @@
       "holder": "Clinic administrator",
       "member": "Veterinarian member",
       "active": "Active",
-      "inactive": "Inactive"
+      "inactive": "Inactive",
+      "activate": "Activate",
+      "deactivate": "Deactivate",
+      "memberActivated": "Member activated. They take a plan seat again.",
+      "memberDeactivated": "Member deactivated. They can no longer sign in and freed a plan seat.",
+      "memberStatusError": "Unable to change the member status."
     },
     "veterinarianForm": {
       "personalTitle": "Personal information",
