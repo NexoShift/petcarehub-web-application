@@ -441,7 +441,23 @@
       "noClinics": "Aún no está registrada en ninguna clínica",
       "noClinicsHint": "Comparte el código de tu mascota con la clínica para que la registre como paciente.",
       "seeConsultations": "Ver consultas",
-      "seeExams": "Ver exámenes"
+      "seeExams": "Ver exámenes",
+      "archive": "Archivar",
+      "archiveQuestion": "¿Archivar a {{name}}?",
+      "archiveHint": "Úsalo si falleció o ya no está contigo. Su historial se conserva, deja de contar para tu plan y ya no se pueden abrir consultas nuevas ni editar su perfil. Puedes restaurarla cuando quieras.",
+      "archiveConfirm": "Sí, archivar",
+      "archived": "Mascota archivada",
+      "alreadyArchived": "Esta mascota ya estaba archivada.",
+      "archiveError": "No se pudo archivar la mascota.",
+      "restore": "Restaurar",
+      "restored": "Mascota restaurada",
+      "restoreError": "No se pudo restaurar la mascota.",
+      "archivedTitle": "Mascota archivada",
+      "archivedOn": "Archivada el {{date}}.",
+      "archivedHint": "Su historial se puede consultar, pero no se edita ni abre consultas nuevas. Al restaurarla vuelve a contar para tu plan.",
+      "archivedBadge": "Archivada",
+      "archivedSection": "Archivadas",
+      "archivedSectionHint": "No cuentan para tu plan. Su historial se conserva."
     },
     "clinic": {
       "title": "Mi clínica",
@@ -687,7 +703,9 @@
       "registered": "La mascota se registró correctamente como paciente de la clínica.",
       "registerNotAuthorized": "El código no corresponde a esta mascota o no tienes permiso para registrar pacientes en esta clínica.",
       "petUnavailable": "La clínica o la mascota ya no está disponible.",
-      "registerError": "No se pudo registrar la mascota como paciente."
+      "registerError": "No se pudo registrar la mascota como paciente.",
+      "petArchived": "El dueño archivó esta mascota. No se puede registrar como paciente.",
+      "archived": "Archivada por el dueño"
     },
     "consultingRooms": {
       "back": "Volver a mi clínica",

@@ -908,7 +908,23 @@
       "noClinics": "Not registered at any clinic yet",
       "noClinicsHint": "Share your pet code with the clinic so it can register it as a patient.",
       "seeConsultations": "See consultations",
-      "seeExams": "See exams"
+      "seeExams": "See exams",
+      "archive": "Archive",
+      "archiveQuestion": "Archive {{name}}?",
+      "archiveHint": "Use it if the pet died or is no longer with you. Its history is kept, it stops counting for your plan, and new consultations and profile changes are no longer possible. You can restore it at any time.",
+      "archiveConfirm": "Yes, archive",
+      "archived": "Pet archived",
+      "alreadyArchived": "This pet was already archived.",
+      "archiveError": "Unable to archive the pet.",
+      "restore": "Restore",
+      "restored": "Pet restored",
+      "restoreError": "Unable to restore the pet.",
+      "archivedTitle": "Archived pet",
+      "archivedOn": "Archived on {{date}}.",
+      "archivedHint": "Its history can be read, but it cannot be edited or start new consultations. Once restored it counts for your plan again.",
+      "archivedBadge": "Archived",
+      "archivedSection": "Archived",
+      "archivedSectionHint": "They do not count for your plan. Their history is kept."
     },
     "clinic": {
       "title": "My clinic",
@@ -1154,7 +1170,9 @@
       "registered": "The pet was successfully registered as a clinic patient.",
       "registerNotAuthorized": "The code does not match this pet or you are not allowed to register patients in this clinic.",
       "petUnavailable": "The clinic or pet is no longer available.",
-      "registerError": "Unable to register the pet as a clinic patient."
+      "registerError": "Unable to register the pet as a clinic patient.",
+      "petArchived": "The owner archived this pet. It cannot be registered as a patient.",
+      "archived": "Archived by the owner"
     },
     "consultingRooms": {
       "back": "Back to my clinic",
