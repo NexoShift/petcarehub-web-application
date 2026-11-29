@@ -46,7 +46,11 @@ export class PetStore {
 
   // Derived state
   readonly hasPets = computed(() => this.pets().length > 0);
-  readonly petCount = computed(() => this.pets().length);
+  /** Pets that count for the plan. */
+  readonly activePets = computed(() => this.pets().filter((pet) => !pet.isArchived));
+  /** Pets the owner archived: only their history can be read. */
+  readonly archivedPets = computed(() => this.pets().filter((pet) => pet.isArchived));
+  readonly petCount = computed(() => this.activePets().length);
 
   /**
    * Loads all pets belonging to a pet owner.
@@ -233,6 +237,36 @@ export class PetStore {
         );
         return throwError(() => error);
       }),
+      finalize(() => this.loadingSignal.set(false)),
+    );
+  }
+
+  /**
+   * Archives a pet. The view shows a translated message on error; a 409 for the plan limit is
+   * already explained by the plan notice.
+   *
+   * @param petId - The pet identifier.
+   * @returns The archived pet entity.
+   */
+  archive(petId: number): Observable<Pet> {
+    return this.changeStatus(this.profileApi.archivePet(petId));
+  }
+
+  /**
+   * Restores an archived pet. Fails with 409 when the plan has no room for one more pet.
+   *
+   * @param petId - The pet identifier.
+   * @returns The restored pet entity.
+   */
+  restore(petId: number): Observable<Pet> {
+    return this.changeStatus(this.profileApi.restorePet(petId));
+  }
+
+  private changeStatus(request: Observable<Pet>): Observable<Pet> {
+    this.loadingSignal.set(true);
+
+    return request.pipe(
+      tap((pet) => this.replacePet(pet)),
       finalize(() => this.loadingSignal.set(false)),
     );
   }
