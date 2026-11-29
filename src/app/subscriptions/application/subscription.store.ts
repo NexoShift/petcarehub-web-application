@@ -92,6 +92,18 @@ export class SubscriptionStore {
 
   readonly hasActiveSubscription = computed(() => this.subscription()?.isActive ?? false);
 
+  /** The plan catalog is shown: no subscription yet, not paid yet, or it ended. */
+  readonly canChoosePlan = computed(() => this.subscription()?.allowsChoosingPlan ?? true);
+
+  /** How the catalog is offered: first subscription, plan change before paying, or again. */
+  readonly catalogMode = computed<'subscribe' | 'change' | 'resubscribe'>(() => {
+    const subscription = this.subscription();
+    if (!subscription) {
+      return 'subscribe';
+    }
+    return subscription.isPending ? 'change' : 'resubscribe';
+  });
+
   /**
    * Loads the available plans and current account subscription.
    */
@@ -173,9 +185,13 @@ export class SubscriptionStore {
   }
 
   /**
-   * Creates a subscription when necessary and obtains its Checkout session.
+   * Creates or updates the subscription when necessary and obtains its Checkout session.
    *
-   * Existing pending subscriptions must be reused.
+   * - A pending subscription with the same plan is reused.
+   * - A pending subscription with another plan, or one that ended, is sent again with the new
+   *   plan: the API (2.1.0) changes the plan or starts the subscription again, and expires the
+   *   old Stripe checkout.
+   * - ACTIVE and PAST_DUE subscriptions cannot choose a plan here.
    */
   startCheckout(command: CreateSubscriptionCommand): Observable<CheckoutSession> {
     if (this.checkoutLoading() || this.loading() || this.error()) {
@@ -186,9 +202,8 @@ export class SubscriptionStore {
 
     if (
       existingSubscription &&
-      (!existingSubscription.isPending ||
-        existingSubscription.accountId !== command.accountId ||
-        existingSubscription.planId !== command.planId)
+      (!existingSubscription.allowsChoosingPlan ||
+        existingSubscription.accountId !== command.accountId)
     ) {
       this.checkoutErrorSignal.set('subscriptions.errors.checkout');
       return EMPTY;
@@ -197,7 +212,10 @@ export class SubscriptionStore {
     this.checkoutLoadingSignal.set(true);
     this.checkoutErrorSignal.set(null);
 
-    const subscription$ = existingSubscription
+    const reuse =
+      existingSubscription?.isPending === true && existingSubscription.planId === command.planId;
+
+    const subscription$ = reuse
       ? of(existingSubscription)
       : this.subscriptionApi.createSubscription(command.accountId, {
           planId: command.planId,

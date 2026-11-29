@@ -31,4 +31,17 @@ export class Subscription {
   get isExpired(): boolean {
     return this.status === 'EXPIRED';
   }
+
+  /** The paid subscription ended: the account can subscribe again (API 2.1.0). */
+  get hasEnded(): boolean {
+    return this.isCanceled || this.isExpired;
+  }
+
+  /**
+   * The account can still choose a plan: before paying it may change the plan, and after the
+   * subscription ended it may start again. ACTIVE and PAST_DUE keep their plan.
+   */
+  get allowsChoosingPlan(): boolean {
+    return this.isPending || this.hasEnded;
+  }
 }
