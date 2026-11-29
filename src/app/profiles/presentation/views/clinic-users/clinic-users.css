@@ -661,3 +661,12 @@
   }
 }
 
+
+/* Activar y desactivar miembros (asientos del plan, API 2.1.0) */
+.member-status-button {
+  flex-shrink: 0;
+}
+
+.member-status-button.deactivate {
+  color: #a4422f;
+}

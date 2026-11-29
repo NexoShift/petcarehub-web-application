@@ -573,7 +573,12 @@
       "holder": "Administrador de clínica",
       "member": "Veterinario miembro",
       "active": "Activo",
-      "inactive": "Inactivo"
+      "inactive": "Inactivo",
+      "activate": "Activar",
+      "deactivate": "Desactivar",
+      "memberActivated": "Miembro activado. Vuelve a ocupar un lugar del plan.",
+      "memberDeactivated": "Miembro desactivado. Ya no puede entrar y liberó un lugar del plan.",
+      "memberStatusError": "No se pudo cambiar el estado del miembro."
     },
     "veterinarianForm": {
       "personalTitle": "Información personal",

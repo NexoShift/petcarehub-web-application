@@ -154,4 +154,48 @@ describe('IamStore', () => {
     expect(result?.created).toBe(false);
     expect(store.isSignedIn()).toBe(true);
   });
+
+  describe('miembros de la clínica', () => {
+    const member = (status: string) => ({
+      id: 9,
+      accountId: 3,
+      accountType: 'CLINIC',
+      email: 'vet@clinica.pe',
+      accessRole: 'MEMBER',
+      status,
+      roles: ['ROLE_VETERINARIAN'],
+      mustChangePassword: false,
+    });
+
+    beforeEach(() => {
+      store.loadAccountUsers(3);
+      http.expectOne(`${API}/accounts/3/users`).flush([member('ACTIVE')]);
+    });
+
+    it('desactivar actualiza el directorio', () => {
+      store.changeMemberStatus(9, false).subscribe();
+      expect(store.changingMemberId()).toBe(9);
+
+      const request = http.expectOne(`${API}/users/9/deactivate`);
+      expect(request.request.method).toBe('PUT');
+      request.flush(member('INACTIVE'));
+
+      expect(store.accountUsers()[0].isActive).toBe(false);
+      expect(store.changingMemberId()).toBeNull();
+    });
+
+    it('si el plan no tiene asientos (409) deja el miembro como estaba', () => {
+      let failed = false;
+      store.changeMemberStatus(9, true).subscribe({ error: () => (failed = true) });
+
+      http.expectOne(`${API}/users/9/activate`).flush(
+        { message: 'The limit of veterinarians allowed by the subscription plan has been reached.' },
+        { status: 409, statusText: 'Conflict' },
+      );
+
+      expect(failed).toBe(true);
+      expect(store.accountUsers()[0].isActive).toBe(true);
+      expect(store.changingMemberId()).toBeNull();
+    });
+  });
 });

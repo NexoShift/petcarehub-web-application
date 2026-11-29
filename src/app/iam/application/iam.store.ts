@@ -31,6 +31,10 @@ export class IamStore {
   readonly loadingAccountUsers = this.loadingAccountUsersSignal.asReadonly();
   readonly accountUsersError = this.accountUsersErrorSignal.asReadonly();
 
+  /** Member whose status is being changed, to disable its button. */
+  private readonly changingMemberIdSignal = signal<number | null>(null);
+  readonly changingMemberId = this.changingMemberIdSignal.asReadonly();
+
   /**
    * Loads the IAM users belonging to a clinic account.
    *
@@ -55,6 +59,26 @@ export class IamStore {
           this.accountUsersErrorSignal.set(true);
         }
       });
+  }
+
+  /**
+   * Activates or deactivates a member of the clinic account and updates the directory.
+   * The error goes back to the view: a full plan (409) is already explained by the plan notice.
+   */
+  changeMemberStatus(userId: number, active: boolean): Observable<AccountUser> {
+    this.changingMemberIdSignal.set(userId);
+
+    const request = active ? this.api.activateUser(userId) : this.api.deactivateUser(userId);
+
+    return request.pipe(
+      map((response) => UserAssembler.fromAccountUserResponse(response)),
+      tap((updated) =>
+        this.accountUsersSignal.update((users) =>
+          users.map((user) => (user.id === updated.id ? updated : user)),
+        ),
+      ),
+      finalize(() => this.changingMemberIdSignal.set(null)),
+    );
   }
 
   signIn(email: string, password: string): Observable<User> {
