@@ -523,3 +523,19 @@
       align-items: stretch;
     }
   }
+
+/* Mascota archivada por su dueño (API 2.1.0): solo se lee su historial */
+.patient-card.archived {
+  opacity: .75;
+}
+
+.archived-label {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 3px 8px;
+  border-radius: 20px;
+  background: #eef1f6;
+  color: #4d5b72;
+  font-size: 11px;
+  font-weight: 650;
+}
