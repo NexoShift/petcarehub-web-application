@@ -1360,7 +1360,18 @@
     "onboarding": {
       "welcome": "Last step: choose your plan. Without an active plan you cannot register pets or veterinarians or use the AI."
     },
-    "checkoutStillPending": "Stripe has not confirmed your payment yet. Tap Refresh in a moment; if you paid, the plan will activate by itself."
+    "checkoutStillPending": "Stripe has not confirmed your payment yet. Tap Refresh in a moment; if you paid, the plan will activate by itself.",
+    "changePlan": {
+      "title": "Prefer another plan?",
+      "description": "You have not paid yet: you can change the plan and pay the new one. The previous payment link stops working.",
+      "chosen": "Chosen plan",
+      "choose": "Switch to this plan"
+    },
+    "resubscribe": {
+      "title": "Subscribe again",
+      "description": "Your subscription ended. Choose a plan to keep using PetCare Hub; your data is kept.",
+      "choose": "Choose this plan"
+    }
   },
   "clinicalAttention": {
     "close": "Close",
