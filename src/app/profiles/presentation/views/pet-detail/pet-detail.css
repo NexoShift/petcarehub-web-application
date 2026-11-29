@@ -318,3 +318,50 @@
   flex-wrap: wrap;
   gap: 8px;
 }
+
+/* Archivar y restaurar */
+.archive-button {
+  color: #a4422f;
+}
+
+.archive-panel {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin: 0 0 22px;
+  padding: 16px 18px;
+  border: 1px solid #f3c9bd;
+  border-radius: 14px;
+  background: #fff6f2;
+  color: #7a2f20;
+}
+
+.archive-panel.archived {
+  border-color: #d5deea;
+  background: #f3f6fa;
+  color: #33445f;
+}
+
+.archive-panel > div:not(.archive-actions) {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+
+.archive-panel strong {
+  display: block;
+  margin-bottom: 3px;
+  font-size: 14px;
+}
+
+.archive-panel p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.archive-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}

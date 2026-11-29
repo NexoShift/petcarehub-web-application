@@ -101,3 +101,34 @@
     grid-template-columns: 1fr;
   }
 }
+
+.archived-section {
+  margin-top: 34px;
+}
+
+.archived-section h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 4px;
+  color: #33445f;
+  font-size: 18px;
+}
+
+.archived-section > p {
+  margin: 0 0 16px;
+  color: #718099;
+  font-size: 13px;
+}
+
+.archived-count {
+  display: grid;
+  place-items: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: #e4eaf2;
+  color: #33445f;
+  font-size: 12px;
+}
