@@ -1,5 +1,6 @@
 
 import { Component, effect, inject, signal } from '@angular/core';
+import type { HttpErrorResponse } from '@angular/common/http';
 
 import { RouterLink } from '@angular/router';
 
@@ -18,6 +19,7 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { IamStore } from '../../../../iam/application/iam.store';
 
 import type { User } from '../../../../iam/domain/model/user.entity';
+import type { AccountUser } from '../../../../iam/domain/model/account-user.entity';
 import { VeterinarianStore } from '../../../application/veterinarian.store';
 
 import { VeterinarianProfileForm, type VeterinarianProfileFormSubmission, } from '../../components/veterinarian-profile-form/veterinarian-profile-form';
@@ -249,6 +251,41 @@ export class ClinicUsers {
     this.registrationStep.set('account');
 
     void drawer.open();
+  }
+
+  /**
+   * Activates or deactivates a member. Since API 2.1.0 an inactive veterinarian frees a seat of
+   * the plan, and activating them again needs a free seat.
+   */
+  protected toggleMemberStatus(member: AccountUser): void {
+    if (member.isHolder || this.iamStore.changingMemberId() !== null) {
+      return;
+    }
+
+    const activate = !member.isActive;
+
+    this.iamStore.changeMemberStatus(member.id, activate).subscribe({
+      next: () => {
+        this.snackBar.open(
+          this.translate.instant(
+            activate ? 'profiles.clinicUsers.memberActivated' : 'profiles.clinicUsers.memberDeactivated',
+          ),
+          this.translate.instant('profiles.clinicMembers.close'),
+          { duration: 4000 },
+        );
+      },
+      error: (error: HttpErrorResponse) => {
+        // 403 without a plan and 409 with every seat taken already show the plan notice.
+        if (error.status === 403 || error.status === 409) {
+          return;
+        }
+        this.snackBar.open(
+          this.translate.instant('profiles.clinicUsers.memberStatusError'),
+          this.translate.instant('profiles.clinicMembers.close'),
+          { duration: 4000 },
+        );
+      },
+    });
   }
 
   /**
