@@ -83,7 +83,8 @@
         {{ 'subscriptions.retry' | translate }}
       </button>
     </div>
-  } @else if (store.subscription(); as subscription) {
+  } @else {
+    @if (store.subscription(); as subscription) {
     <!-- Subscription already created -->
     <article class="card current-subscription">
       <div class="subscription-head">
@@ -287,11 +288,25 @@
     <app-subscription-payment-history
       [accountId]="subscription.accountId"
     />
-  } @else {
-    <!-- Plan catalog -->
-    <div class="section-heading">
-      <h2>{{ 'subscriptions.choosePlan' | translate }}</h2>
-      <p>{{ 'subscriptions.choosePlanDescription' | translate }}</p>
+    }
+
+    @if (store.canChoosePlan()) {
+    <!-- Plan catalog: first subscription, plan change before paying, or subscribe again -->
+    <div id="plan-catalog" class="section-heading">
+      @switch (store.catalogMode()) {
+        @case ('change') {
+          <h2>{{ 'subscriptions.changePlan.title' | translate }}</h2>
+          <p>{{ 'subscriptions.changePlan.description' | translate }}</p>
+        }
+        @case ('resubscribe') {
+          <h2>{{ 'subscriptions.resubscribe.title' | translate }}</h2>
+          <p>{{ 'subscriptions.resubscribe.description' | translate }}</p>
+        }
+        @default {
+          <h2>{{ 'subscriptions.choosePlan' | translate }}</h2>
+          <p>{{ 'subscriptions.choosePlanDescription' | translate }}</p>
+        }
+      }
     </div>
 
     <div class="plans-grid">
@@ -367,16 +382,24 @@
             </li>
           </ul>
 
-          <button
-            mat-flat-button
-            type="button"
-            class="btn-accent plan-button"
-            [disabled]="store.checkoutLoading()"
-            (click)="checkout(plan.id)"
-          >
-            {{ 'subscriptions.subscribe' | translate }}
-            <app-icon name="arrow-right" [size]="17" />
-          </button>
+          @if (isChosenPendingPlan(plan.id)) {
+            <span class="chosen-plan" [attr.data-testid]="'chosen-plan-' + plan.id">
+              <app-icon name="check-circle" [size]="17" />
+              {{ 'subscriptions.changePlan.chosen' | translate }}
+            </span>
+          } @else {
+            <button
+              mat-flat-button
+              type="button"
+              class="btn-accent plan-button"
+              [attr.data-testid]="'choose-plan-' + plan.id"
+              [disabled]="store.checkoutLoading()"
+              (click)="checkout(plan.id)"
+            >
+              {{ planButtonKey() | translate }}
+              <app-icon name="arrow-right" [size]="17" />
+            </button>
+          }
         </article>
       } @empty {
         <div class="card state">
@@ -384,5 +407,6 @@
         </div>
       }
     </div>
+    }
   }
 </section>
