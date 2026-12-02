@@ -407,3 +407,63 @@
     flex-wrap: wrap;
   }
 }
+
+/* ----- Agenda de la clínica ----- */
+.agenda-card {
+  margin-bottom: 22px;
+  padding: 20px;
+}
+
+.agenda-title .refresh {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid #e1e8f2;
+  border-radius: 50%;
+  background: #fff;
+  color: #027c80;
+  cursor: pointer;
+}
+
+.agenda-title .refresh:disabled {
+  cursor: default;
+  opacity: .5;
+}
+
+.agenda-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.agenda-filter {
+  padding: 7px 14px;
+  border: 1px solid #e1e8f2;
+  border-radius: 999px;
+  background: #fff;
+  color: #3c4d66;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.agenda-filter.active {
+  border-color: #0bc3bd;
+  background: #d6f9f5;
+  color: #027c80;
+  font-weight: 600;
+}
+
+.agenda-list {
+  max-height: 360px;
+  overflow-y: auto;
+}
+
+.agenda-empty {
+  margin: 0;
+  padding: 18px 0 6px;
+  color: #65758d;
+  text-align: center;
+}

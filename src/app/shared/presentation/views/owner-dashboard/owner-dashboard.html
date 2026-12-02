@@ -205,6 +205,39 @@
           </ul>
         </article>
 
+        <article class="card reveal" style="--i: 4" id="vaccine-reminders">
+          <div class="card-header">
+            <h2><app-icon name="syringe" [size]="18" /> {{ 'dashboard.owner.vaccines.title' | translate }}</h2>
+            <a class="link" routerLink="/medical-history">{{ 'dashboard.owner.vaccines.history' | translate }}</a>
+          </div>
+          <ul class="events">
+            @for (v of d.vaccines; track v.petId + '-' + v.vaccine) {
+              <li [class.overdue-row]="v.overdue">
+                <span class="date" [class.overdue]="v.overdue">
+                  <small>{{ v.dueOn | date: 'MMM' : 'UTC' }}</small><strong>{{ v.dueOn | date: 'dd' : 'UTC' }}</strong>
+                </span>
+                <a class="event-link" routerLink="/medical-history" [queryParams]="{ petId: v.petId }">
+                  <p class="event-title">
+                    {{ v.vaccine }}
+                    <span class="chip" [class.danger]="v.overdue" [class.warning]="!v.overdue">
+                      @if (v.overdue) {
+                        {{ 'dashboard.owner.vaccines.overdue' | translate: { count: -v.daysUntilDue } }}
+                      } @else if (v.daysUntilDue === 0) {
+                        {{ 'dashboard.owner.vaccines.today' | translate }}
+                      } @else {
+                        {{ 'dashboard.owner.vaccines.inDays' | translate: { count: v.daysUntilDue } }}
+                      }
+                    </span>
+                  </p>
+                  <small>{{ v.pet }}</small>
+                </a>
+              </li>
+            } @empty {
+              <li class="empty-row">{{ 'dashboard.owner.vaccines.none' | translate }}</li>
+            }
+          </ul>
+        </article>
+
         <article class="card reveal" style="--i: 4">
           <div class="card-header">
             <h2><app-icon name="flask" [size]="18" /> {{ 'dashboard.owner.results' | translate }}</h2>

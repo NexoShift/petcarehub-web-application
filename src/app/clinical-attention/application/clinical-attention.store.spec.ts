@@ -19,6 +19,7 @@ describe('ClinicalAttentionStore', () => {
   beforeEach(() => {
     repository = {
       findByPetId: vi.fn(),
+      findByClinicId: vi.fn().mockResolvedValue([]),
       findById: vi.fn(),
       create: vi.fn(),
       start: vi.fn(),
@@ -29,6 +30,7 @@ describe('ClinicalAttentionStore', () => {
       reevaluateDiagnosis: vi.fn(),
       registerTreatment: vi.fn(),
       registerPrescription: vi.fn(),
+      changeTreatmentStatus: vi.fn(),
       complete: vi.fn(),
       cancel: vi.fn(),
     };
@@ -45,6 +47,22 @@ describe('ClinicalAttentionStore', () => {
 
     expect(loaded).toBe(true);
     expect(store.petConsultations().map((current) => current.id)).toEqual([1, 2]);
+  });
+
+  it('loads the clinic agenda apart from the pet list and keeps its own error', async () => {
+    repository.findByClinicId.mockResolvedValueOnce([consultation({ id: 4 })]);
+    expect(await store.loadClinicAgenda(3, ConsultationStatus.Created)).toBe(true);
+    expect(store.agenda().map((current) => current.id)).toEqual([4]);
+    expect(repository.findByClinicId).toHaveBeenCalledWith(3, ConsultationStatus.Created);
+
+    repository.findByClinicId.mockRejectedValueOnce(
+      new ClinicalAttentionError(ClinicalAttentionErrorCode.NotAllowed),
+    );
+    expect(await store.loadClinicAgenda(9)).toBe(false);
+    expect(store.agenda()).toEqual([]);
+    expect(store.agendaError()).toBe(ClinicalAttentionErrorCode.NotAllowed);
+    expect(store.error()).toBeNull();
+    expect(store.agendaLoading()).toBe(false);
   });
 
   it('keeps the created consultation as the open one', async () => {

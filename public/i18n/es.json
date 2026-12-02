@@ -245,6 +245,14 @@
         "allergyDetail": "Avisa a tu veterinario antes de cualquier medicamento.",
         "allergyBadge": "Alergia severa",
         "others": "{{count}} alerta(s) más en su historia clínica"
+      },
+      "vaccines": {
+        "title": "Próximas vacunas",
+        "history": "Ver historia",
+        "overdue": "Vencida hace {{count}} d",
+        "today": "Toca hoy",
+        "inDays": "En {{count}} d",
+        "none": "No hay refuerzos en los próximos 30 días."
       }
     },
     "vet": {
@@ -295,8 +303,8 @@
       "toValidate": "Por validar",
       "noPendingExams": "No hay exámenes pendientes.",
       "noRecent": "Todavía no hay consultas completadas.",
-      "aiOngoing": "{{pet}} tiene la consulta N.° {{id}} en curso. Genera el borrador SOAP con sus antecedentes.",
-      "aiIdle": "Elige un paciente y su consulta para generar el borrador SOAP con sus antecedentes.",
+      "aiOngoing": "{{pet}} tiene la consulta N.° {{id}} en curso. Genera la propuesta SOAP con sus antecedentes.",
+      "aiIdle": "Elige un paciente y su consulta para generar la propuesta SOAP con sus antecedentes.",
       "openConsultation": "Abrir consulta",
       "patientStatus": {
         "inProgress": "En consulta · N.° {{id}}",
@@ -314,7 +322,15 @@
         "newConsultation": "Nueva consulta"
       },
       "noPatientsYet": "Todavía no hay pacientes registrados en la clínica.",
-      "openAssistant": "Abrir asistente"
+      "openAssistant": "Abrir asistente",
+      "vaccines": {
+        "title": "Refuerzos de vacunas",
+        "more": "+{{count}} más",
+        "overdue": "Vencida hace {{count}} d",
+        "today": "Toca hoy",
+        "inDays": "En {{count}} d",
+        "none": "Ningún paciente tiene refuerzos en los próximos 30 días."
+      }
     }
   },
   "enums": {
@@ -710,7 +726,18 @@
       "petUnavailable": "La clínica o la mascota ya no está disponible.",
       "registerError": "No se pudo registrar la mascota como paciente.",
       "petArchived": "El dueño archivó esta mascota. No se puede registrar como paciente.",
-      "archived": "Archivada por el dueño"
+      "archived": "Archivada por el dueño",
+      "discharge": "Dar de alta",
+      "dischargeWarning": "La clínica dejará de ver a {{name}} y su historial. Puedes volver a registrarla con su código cuando regrese.",
+      "dischargeReason": "Motivo (opcional)",
+      "confirmDischarge": "Confirmar alta",
+      "discharging": "Dando de alta...",
+      "discharged": "{{name}} fue dado de alta. Ya no aparece en tus pacientes.",
+      "dischargeOpenConsultation": "Tiene una consulta abierta en la clínica. Complétala o cancélala antes de darle de alta.",
+      "dischargeNotPatient": "Esta mascota ya no es paciente de la clínica. Actualiza la lista.",
+      "dischargeNotAllowed": "Solo el titular de la clínica puede dar de alta a un paciente.",
+      "dischargeReasonTooLong": "El motivo admite hasta 500 caracteres.",
+      "dischargeError": "No se pudo dar de alta. Inténtalo de nuevo."
     },
     "consultingRooms": {
       "back": "Volver a mi clínica",
@@ -1180,7 +1207,7 @@
       "resultTitle": "Resultado del modelo",
       "mostLikely": "Hallazgo más probable",
       "backgroundTitle": "Queda como antecedente",
-      "backgroundText": "El Asistente clínico ya puede usar este análisis al generar el borrador SOAP de la consulta.",
+      "backgroundText": "El Asistente clínico ya puede usar este análisis al generar la Propuesta de diagnóstico (SOAP) de la consulta.",
       "openAssistant": "Abrir en el Asistente clínico",
       "waitingTitle": "Listo para analizar",
       "waitingText": "Elige el paciente, el tipo de imagen y sube el archivo.",
@@ -1244,7 +1271,7 @@
       "otherStudies": "{{n}} estudio(s) más en el historial de la mascota",
       "openImaging": "Ver todo en Imagenología",
       "waitingText": "Elige el tipo de imagen y sube el archivo. Se guardará en esta consulta.",
-      "backgroundText": "Quedó guardado en esta consulta. El Asistente clínico lo usará al generar el borrador SOAP.",
+      "backgroundText": "Quedó guardado en esta consulta. El Asistente clínico lo usará al generar la Propuesta de diagnóstico (SOAP).",
       "optional": "Este paso es opcional. Úsalo solo si hay una lesión de piel o una radiografía que analizar; si no, pasa a Diagnóstico."
     },
     "xray": {
@@ -1273,8 +1300,8 @@
     },
     "vet": {
       "eyebrow": "Asistente clínico · LLM",
-      "title": "Borrador SOAP preliminar",
-      "subtitle": "La IA redacta un borrador con el motivo de hoy y los antecedentes que marques (consultas anteriores y análisis de visión). Tú decides: aceptarlo, editarlo o descartarlo.",
+      "title": "Propuesta de diagnóstico (SOAP)",
+      "subtitle": "La IA redacta una propuesta con el motivo de hoy y los antecedentes que marques (consultas anteriores y análisis de visión). Tú decides: aceptarlo, editarlo o descartarlo.",
       "consultation": "N.° de consulta actual",
       "consultationHint": "La consulta que estás atendiendo",
       "goImaging": "Ir a Imagenología",
@@ -1287,33 +1314,33 @@
       "previous": "Consultas anteriores",
       "vision": "Análisis de visión",
       "noBackgrounds": "Este paciente todavía no tiene antecedentes.",
-      "generate": "Generar borrador",
+      "generate": "Generar propuesta",
       "generateNew": "Generar con estos datos",
-      "generating": "Generando borrador…",
+      "generating": "Generando propuesta…",
       "generatingShort": "Generando",
-      "draftTitle": "Borrador de la IA",
+      "draftTitle": "Propuesta de la IA",
       "draftSubtitle": "Revisa cada sección antes de confirmarla",
       "confirmed": "Confirmado",
       "pendingReview": "Pendiente de revisión",
-      "draftN": "Borrador {{n}}",
+      "draftN": "Propuesta {{n}}",
       "accept": "Aceptar",
       "edit": "Editar",
       "regenerate": "Regenerar",
       "regenerateHint": "Pide otra versión con los mismos antecedentes",
       "discard": "Descartar",
-      "discardConfirm": "¿Descartar este borrador?",
-      "discardedNote": "Descartaste este borrador.",
+      "discardConfirm": "¿Descartar est propuesta?",
+      "discardedNote": "Descartaste este propuesta.",
       "editLabel": "Texto final del informe",
       "saveEdit": "Guardar y generar PDF",
       "editedVersion": "Versión editada por el veterinario",
-      "savedAccepted": "Borrador aceptado",
-      "savedEdited": "Borrador editado y guardado",
+      "savedAccepted": "Propuesta aceptada",
+      "savedEdited": "Propuesta editada y guardada",
       "reportReady": "El informe en PDF ya está listo.",
       "openPdf": "Ver PDF",
       "downloadPdf": "Descargar",
-      "emptyTitle": "Aún no hay borrador",
-      "emptyText": "Escribe el motivo de hoy, revisa los antecedentes y pulsa «Generar borrador».",
-      "legal": "Borrador generado por IA como apoyo. El diagnóstico y la prescripción son responsabilidad del médico veterinario.",
+      "emptyTitle": "Aún no hay propuesta",
+      "emptyText": "Escribe el motivo de hoy, revisa los antecedentes y pulsa «Generar propuesta».",
+      "legal": "Propuesta generado por IA como apoyo. El diagnóstico y la prescripción son responsabilidad del médico veterinario.",
       "hidePdf": "Ocultar PDF",
       "pdfTitle": "Informe de la consulta en PDF",
       "pdfNewTab": "Abrir en otra pestaña",
@@ -1371,7 +1398,7 @@
       "badRequest": "Revisa los datos: la consulta no corresponde a esta mascota o falta información.",
       "forbidden": "No tienes permiso para ver esta información.",
       "notFound": "No se encontró la información pedida.",
-      "alreadyConfirmed": "Ya confirmaste un borrador de esta consulta.",
+      "alreadyConfirmed": "Ya confirmaste una propuesta de esta consulta.",
       "usageLimit": "Llegaste al límite de tu plan este mes.",
       "unavailable": "El asistente de IA no está disponible ahora. Intenta en unos minutos.",
       "network": "No hay conexión con el servidor. Revisa que el backend esté encendido.",
@@ -1438,7 +1465,11 @@
       "sessionExpired": "Tu sesión expiró. Vuelve a iniciar sesión.",
       "unexpected": "Ocurrió un error inesperado. Inténtalo otra vez.",
       "invalidTreatmentDates": "La fecha de fin no puede ser anterior a la de inicio.",
-      "invalidPrescription": "La receta necesita de 1 a 15 medicamentos con nombre, dosis, frecuencia y duración."
+      "invalidPrescription": "La receta necesita de 1 a 15 medicamentos con nombre, dosis, frecuencia y duración.",
+      "treatmentNotActive": "Este tratamiento ya no está activo o la consulta fue cancelada. Recarga la consulta.",
+      "treatmentNotAllowed": "Solo un veterinario de la clínica de la consulta puede cambiar el tratamiento.",
+      "suspensionReasonRequired": "Escribe por qué se suspende el tratamiento.",
+      "petNotPatient": "La mascota ya no es paciente de la clínica. Regístrala de nuevo con su código para atenderla."
     },
     "phases": {
       "nav": "Fases de la consulta",
@@ -1457,7 +1488,7 @@
       },
       "assistant": {
         "title": "Asistente",
-        "subtitle": "Opcional · borrador SOAP con IA"
+        "subtitle": "Opcional · propuesta SOAP con IA"
       },
       "diagnosis": {
         "title": "Diagnóstico",
@@ -1734,7 +1765,20 @@
       "submit": "Registrar tratamiento",
       "registered": "Tratamiento registrado",
       "range": "Del {{start}} al {{end}}",
-      "from": "Desde el {{start}}"
+      "from": "Desde el {{start}}",
+      "complete": "Completar",
+      "suspend": "Suspender",
+      "completeReason": "Comentario (opcional)",
+      "suspendReason": "Motivo de la suspensión",
+      "confirmComplete": "Marcar como terminado",
+      "confirmSuspend": "Suspender tratamiento",
+      "cancelChange": "Cancelar",
+      "completed": "Tratamiento terminado",
+      "suspended": "Tratamiento suspendido",
+      "changedOn": {
+        "COMPLETED": "Terminado el {{date}}.",
+        "SUSPENDED": "Suspendido el {{date}}."
+      }
     },
     "prescriptions": {
       "title": "Receta",
@@ -1767,6 +1811,25 @@
       "noCurrent": "No hay tratamientos en curso.",
       "past": "Anteriores",
       "fromConsultation": "Consulta del {{date}}"
+    },
+    "agenda": {
+      "title": "Agenda de la clínica",
+      "refresh": "Actualizar la agenda",
+      "petNumber": "Mascota N.° {{id}}",
+      "filters": {
+        "CREATED": "Sala de espera",
+        "IN_PROGRESS": "En atención",
+        "COMPLETED": "Completadas",
+        "CANCELLED": "Canceladas",
+        "ALL": "Todas"
+      },
+      "empty": {
+        "CREATED": "No hay pacientes esperando.",
+        "IN_PROGRESS": "No hay consultas en atención.",
+        "COMPLETED": "Aún no hay consultas completadas.",
+        "CANCELLED": "No hay consultas canceladas.",
+        "ALL": "La clínica aún no tiene consultas."
+      }
     }
   },
   "notFound": {
@@ -1858,11 +1921,30 @@
       "petNotFound": "No encontramos esa mascota.",
       "notAllowed": "No tienes permiso para ver o editar esta historia clínica.",
       "sessionExpired": "Tu sesión expiró. Vuelve a iniciar sesión.",
-      "unexpected": "No pudimos cargar la historia clínica. Inténtalo de nuevo."
+      "unexpected": "No pudimos cargar la historia clínica. Inténtalo de nuevo.",
+      "recordNotFound": "Ese registro ya no existe en la historia.",
+      "recordAlreadyVoided": "Ese registro ya estaba anulado.",
+      "voidNotAllowed": "No puedes anular este registro. El dueño anula solo las alergias que reportó, y una vacuna solo la anula un veterinario de la clínica que la registró.",
+      "voidReasonRequired": "Escribe el motivo de la anulación (hasta 500 caracteres)."
     },
     "access": {
       "granted": "El dueño te dio acceso al historial de otras clínicas hasta el {{date}}.",
       "ownClinicOnly": "Ves lo registrado en tu clínica y las alergias. Para ver el historial de otras clínicas, pide al dueño que te dé permiso desde la app móvil."
+    },
+    "void": {
+      "action": "Anular",
+      "hint": "Anula solo lo que se registró por error. Queda guardado con el motivo, pero sale de la historia, los recordatorios y la IA.",
+      "reason": "Motivo de la anulación",
+      "reasonRequired": "Escribe el motivo.",
+      "cancel": "Cancelar",
+      "confirm": "Anular registro",
+      "saving": "Anulando...",
+      "voided": "Anulada",
+      "note": "Anulada el {{date}}: {{reason}}",
+      "showVoided": "Ver anulados",
+      "hideVoided": "Ocultar anulados",
+      "allergyDone": "Alergia anulada.",
+      "vaccinationDone": "Vacuna anulada."
     }
   },
   "plan": {

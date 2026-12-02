@@ -18,6 +18,10 @@ import { AllergyInput, RecordAllergyCommand } from '../../../domain/model/record
 import { RecordVaccinationCommand, VaccinationInput } from '../../../domain/model/record-vaccination.command';
 import { AllergyForm } from '../../components/allergy-form/allergy-form';
 import { VaccinationForm } from '../../components/vaccination-form/vaccination-form';
+import { VoidRecordForm } from '../../components/void-record-form/void-record-form';
+import { Allergy } from '../../../domain/model/allergy.entity';
+import { Vaccination } from '../../../domain/model/vaccination.entity';
+import { VoidableRecord, VoidMedicalRecordCommand } from '../../../domain/model/void-medical-record.command';
 
 type Tab = 'summary' | 'timeline';
 
@@ -29,7 +33,7 @@ type Tab = 'summary' | 'timeline';
   selector: 'app-medical-history-view',
   imports: [
     DatePipe, RouterLink, MatButtonModule, MatProgressSpinnerModule, TranslatePipe,
-    Icon, PetAvatar, AllergyForm, VaccinationForm,
+    Icon, PetAvatar, AllergyForm, VaccinationForm, VoidRecordForm,
   ],
   templateUrl: './medical-history-view.html',
   styleUrl: './medical-history-view.css',
@@ -59,6 +63,8 @@ export class MedicalHistoryView implements OnInit {
   /** Vet: permiso vigente del dueño para ver lo de otras clínicas (null = solo ve lo de su clínica). */
   protected readonly accessGrant = signal<HistoryAccessGrant | null>(null);
   protected readonly accessChecked = signal(false);
+  /** Registro que se está anulando ("allergy-7", "vaccination-3") o null. */
+  protected readonly voiding = signal<string | null>(null);
 
   /** Nombres de veterinarios y clínicas que aparecen en la historia (se piden una vez por id). */
   protected readonly vetNames = signal<Record<number, string>>({});
@@ -79,7 +85,10 @@ export class MedicalHistoryView implements OnInit {
     () => this.pets().find((p) => p.id === this.selectedPetId()) ?? null,
   );
 
-  protected readonly pendingDoses = computed(() => this.store.history()?.pendingDoses(this.today) ?? []);
+  /** Refuerzos pendientes por id de vacuna: solo cuenta la última dosis de cada vacuna. */
+  protected readonly upcomingById = computed(
+    () => new Map(this.store.upcoming().map((u) => [u.vaccinationId, u] as const)),
+  );
 
   /** Línea de tiempo agrupada por año para leerla de un vistazo. */
   protected readonly timeline = computed(() => {
@@ -149,6 +158,7 @@ export class MedicalHistoryView implements OnInit {
     this.selectedPetId.set(petId);
     this.showAllergyForm.set(false);
     this.showVaccinationForm.set(false);
+    this.voiding.set(null);
     if (this.isVet()) this.loadAccessGrant(petId);
     if (await this.store.load(petId)) this.resolveNames();
   }
@@ -206,6 +216,53 @@ export class MedicalHistoryView implements OnInit {
     if (entry.consultationId === null) return null;
     if (!this.isVet()) return ['/my-consultations', entry.consultationId];
     return entry.clinicId === this.myClinicId() ? ['/consultations', entry.consultationId] : null;
+  }
+
+  /** El dueño anula solo lo que él reportó; el veterinario, cualquier alergia. */
+  protected canVoidAllergy(allergy: Allergy): boolean {
+    return !allergy.isVoided && (this.isVet() || allergy.isOwnerReported);
+  }
+
+  /** Solo un veterinario de la clínica que registró la vacuna. */
+  protected canVoidVaccination(vaccination: Vaccination): boolean {
+    return (
+      !vaccination.isVoided &&
+      this.isVet() &&
+      vaccination.clinicId !== null &&
+      vaccination.clinicId === this.myClinicId()
+    );
+  }
+
+  protected voidKey(record: VoidableRecord, id: number): string {
+    return `${record}-${id}`;
+  }
+
+  protected startVoid(record: VoidableRecord, id: number): void {
+    this.store.clearError();
+    this.voiding.set(this.voidKey(record, id));
+  }
+
+  protected async voidRecord(record: VoidableRecord, id: number, reason: string): Promise<void> {
+    const petId = this.selectedPetId();
+    if (petId === null) return;
+    let command: VoidMedicalRecordCommand;
+    try {
+      command = new VoidMedicalRecordCommand(petId, record, id, reason);
+    } catch (error) {
+      this.store.fail(error);
+      return;
+    }
+    if (await this.store.voidRecord(command)) {
+      this.voiding.set(null);
+      this.notify(record === 'allergy' ? 'medicalHistory.void.allergyDone' : 'medicalHistory.void.vaccinationDone');
+    }
+  }
+
+  protected async toggleVoided(): Promise<void> {
+    const petId = this.selectedPetId();
+    if (petId === null) return;
+    this.voiding.set(null);
+    await this.store.setIncludeVoided(!this.store.includeVoided(), petId);
   }
 
   protected async recordAllergy(input: AllergyInput): Promise<void> {

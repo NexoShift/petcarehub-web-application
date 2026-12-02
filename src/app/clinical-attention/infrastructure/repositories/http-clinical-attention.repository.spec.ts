@@ -4,6 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { environment } from '../../../../environments/environment';
 import { errorInterceptor } from '../../../shared/infrastructure/error.interceptor';
 import { BodySystem } from '../../domain/enums/body-system.enum';
+import { ConsultationStatus } from '../../domain/enums/consultation-status.enum';
 import { DiagnosisType } from '../../domain/enums/diagnosis-type.enum';
 import { AddClinicalFindingCommand } from '../../domain/model/add-clinical-finding.command';
 import { CancelClinicalConsultationCommand } from '../../domain/model/cancel-clinical-consultation.command';
@@ -16,6 +17,7 @@ import { ReevaluateDiagnosisCommand } from '../../domain/model/reevaluate-diagno
 import { RegisterAnamnesisCommand } from '../../domain/model/register-anamnesis.command';
 import { RegisterDiagnosisCommand } from '../../domain/model/register-diagnosis.command';
 import { RegisterPhysiologicalAssessmentCommand } from '../../domain/model/register-physiological-assessment.command';
+import { ChangeTreatmentStatusCommand } from '../../domain/model/change-treatment-status.command';
 import { consultationResponse } from '../../testing/clinical-attention.fixtures';
 import { HttpClinicalAttentionRepository } from './http-clinical-attention.repository';
 
@@ -55,6 +57,32 @@ describe('HttpClinicalAttentionRepository', () => {
       .flush([consultationResponse({ id: 1 }), consultationResponse({ id: 2 })]);
 
     expect((await result).map((consultation) => consultation.id)).toEqual([1, 2]);
+  });
+
+  it('reads the clinic agenda, filtered by status when asked', async () => {
+    const waiting = repository.findByClinicId(3, ConsultationStatus.Created);
+    const request = http.expectOne(
+      (r) => r.url === consultationsUrl && r.params.get('clinicId') === '3',
+    );
+    expect(request.request.method).toBe('GET');
+    expect(request.request.params.get('status')).toBe('CREATED');
+    request.flush([consultationResponse({ id: 5 })]);
+    expect((await waiting).map((c) => c.id)).toEqual([5]);
+
+    const all = repository.findByClinicId(3);
+    const second = http.expectOne((r) => r.url === consultationsUrl);
+    expect(second.request.params.has('status')).toBe(false);
+    second.flush([]);
+    expect(await all).toEqual([]);
+  });
+
+  it('explains a 403 on the agenda of another clinic', async () => {
+    const result = failWith(repository.findByClinicId(4));
+    http.expectOne((r) => r.url === consultationsUrl).flush(
+      { status: 403, error: 'Forbidden', message: 'Not a member', path: '', timestamp: '', details: [] },
+      { status: 403, statusText: 'Forbidden' },
+    );
+    expect((await result).code).toBe(ClinicalAttentionErrorCode.NotAllowed);
   });
 
   it('reads a consultation by id', async () => {
@@ -202,7 +230,54 @@ describe('HttpClinicalAttentionRepository', () => {
     expect((await cancelled).cancellationReason).toBe('El tutor se fue');
   });
 
+  it('completes or suspends a treatment with PUT and reads the status reason', async () => {
+    const treatment = {
+      id: 4, description: 'Dieta blanda', instruction: 'Tres veces al día', startDate: '2026-12-01',
+      endDate: null, status: 'SUSPENDED', prescribedByVeterinarianId: 2, createdAt: '2026-12-01T10:00:00Z',
+      statusReason: 'Reacción alérgica', statusChangedAt: '2026-12-02T10:00:00Z', statusChangedByVeterinarianId: 3,
+    };
+    const result = repository.changeTreatmentStatus(
+      new ChangeTreatmentStatusCommand(9, { treatmentId: 4, action: 'suspend', reason: ' Reacción alérgica ' }),
+    );
+
+    const request = http.expectOne(`${consultationsUrl}/9/treatments/4/suspend`);
+    expect(request.request.method).toBe('PUT');
+    expect(request.request.body).toEqual({ reason: 'Reacción alérgica' });
+    request.flush(consultationResponse({ id: 9, treatments: [treatment] }));
+
+    const saved = (await result).treatments[0];
+    expect(saved.isActive).toBe(false);
+    expect(saved.statusReason).toBe('Reacción alérgica');
+    expect(saved.statusChangedAt?.toISOString()).toBe('2026-12-02T10:00:00.000Z');
+  });
+
+  it('explains a 409 and a 403 when changing a treatment', async () => {
+    const command = new ChangeTreatmentStatusCommand(9, { treatmentId: 4, action: 'complete' });
+    const conflict = failWith(repository.changeTreatmentStatus(command));
+    http.expectOne(`${consultationsUrl}/9/treatments/4/complete`).flush(
+      { status: 409, error: 'Conflict', message: 'Not active', path: '', timestamp: '', details: [] },
+      { status: 409, statusText: 'Conflict' },
+    );
+    expect((await conflict).code).toBe(ClinicalAttentionErrorCode.TreatmentNotActive);
+
+    const forbidden = failWith(repository.changeTreatmentStatus(command));
+    http.expectOne(`${consultationsUrl}/9/treatments/4/complete`).flush(
+      { status: 403, error: 'Forbidden', message: 'Other clinic', path: '', timestamp: '', details: [] },
+      { status: 403, statusText: 'Forbidden' },
+    );
+    expect((await forbidden).code).toBe(ClinicalAttentionErrorCode.TreatmentNotAllowed);
+  });
+
   describe('errors', () => {
+    it('explains a 422 when the pet is no longer a patient of the clinic', async () => {
+      const result = failWith(repository.create(new CreateClinicalConsultationCommand(20, 3, null, 'Control')));
+      http.expectOne(consultationsUrl).flush(
+        { status: 422, error: 'Unprocessable Entity', message: 'Pet 20 is not a patient of clinic 3', path: '', timestamp: '', details: [] },
+        { status: 422, statusText: 'Unprocessable Entity' },
+      );
+      expect((await result).code).toBe(ClinicalAttentionErrorCode.PetNotPatient);
+    });
+
     it('reports the pending items when completing an incomplete consultation', async () => {
       const result = failWith(repository.complete(10));
 

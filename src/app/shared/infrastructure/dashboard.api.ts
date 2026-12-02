@@ -10,6 +10,10 @@ import { ExamStatus } from '../../clinical-exams/domain/enums/exam-status.enum';
 import { ClinicalExam } from '../../clinical-exams/domain/model/clinical-exam.entity';
 import { CLINICAL_EXAMS_REPOSITORY } from '../../clinical-exams/infrastructure/repositories/clinical-exams.token';
 import { MedicalHistory } from '../../medical-history/domain/model/medical-history.entity';
+import {
+  UPCOMING_VACCINATION_DAYS,
+  UpcomingVaccination,
+} from '../../medical-history/domain/model/upcoming-vaccination';
 import { MEDICAL_HISTORY_REPOSITORY } from '../../medical-history/infrastructure/repositories/medical-history.token';
 import { Pet } from '../../profiles/domain/model/pet.entity';
 import { PetOwner } from '../../profiles/domain/model/pet-owner.entity';
@@ -26,8 +30,10 @@ import {
   PetTag,
   ReadyResult,
   UpcomingEvent,
+  VaccineReminder,
 } from '../domain/model/dashboard/owner-dashboard';
 import {
+  ClinicVaccineReminder,
   Kpi,
   PendingExam,
   RecentConsultation,
@@ -64,9 +70,14 @@ export class DashboardApi {
       .then((vet) => vet.lastName)
       .catch(() => user.email.split('@')[0]);
 
-    const [pets, clinicExams] = await Promise.all([
+    const [pets, clinicExams, clinicVaccines] = await Promise.all([
       safe(firstValueFrom(this.profiles.getPatientsByClinicId(clinic.id)), [] as Pet[]),
       safe(this.exams.findOfMyClinic(null), [] as ClinicalExam[]),
+      // API 2.2.0: refuerzos de las vacunas aplicadas en la clínica, vencidos incluidos
+      safe(
+        this.histories.findUpcomingByClinicId(clinic.id, UPCOMING_VACCINATION_DAYS),
+        [] as UpcomingVaccination[],
+      ),
     ]);
     const owners = await this.ownersOf(pets);
 
@@ -164,6 +175,17 @@ export class DashboardApi {
       patients,
       exams,
       recent,
+      vaccines: clinicVaccines.slice(0, 5).map(
+        (v): ClinicVaccineReminder => ({
+          petId: v.petId,
+          patient: petName.get(v.petId) ?? `#${v.petId}`,
+          vaccine: v.vaccineName,
+          dueOn: v.nextDoseOn,
+          overdue: v.overdue,
+          daysUntilDue: v.daysUntilDue,
+        }),
+      ),
+      vaccinesTotal: clinicVaccines.length,
       ongoing: firstOngoing
         ? {
             id: firstOngoing.id,
@@ -267,7 +289,13 @@ export class DashboardApi {
     const [treatment, histories] = await Promise.all([
       this.activeTreatmentOf(data, today),
       Promise.all(
-        pets.map(async (pet) => ({ pet, history: await safe(this.histories.findByPetId(pet.id), null) })),
+        pets.map(async (pet) => {
+          const [history, upcoming] = await Promise.all([
+            safe(this.histories.findByPetId(pet.id), null),
+            safe(this.histories.findUpcomingByPetId(pet.id, UPCOMING_VACCINATION_DAYS), null),
+          ]);
+          return { pet, history, upcoming };
+        }),
       ),
     ]);
 
@@ -275,6 +303,7 @@ export class DashboardApi {
       ownerFirstName: owner.firstName,
       pets: data.map(({ pet, consultations, exams }) => toPetSummary(pet, consultations, exams)),
       alert: pickClinicalAlert(histories, today),
+      vaccines: toVaccineReminders(histories).slice(0, 4),
       treatment,
       events: events.slice(0, 4),
       results: results.slice(0, 3),
@@ -336,15 +365,26 @@ export class DashboardApi {
 // Funciones de apoyo
 // =================================================================
 
-/** Alerta prioritaria: vacunas vencidas primero (la más antigua), luego alergias severas. */
+/**
+ * Alerta prioritaria: vacunas vencidas primero (la más antigua), luego alergias severas.
+ * Con la API 2.2.0 las vencidas salen de `upcoming` (solo la última dosis de cada vacuna);
+ * si esa lista no llegó, se calcula con la historia como antes.
+ */
 export function pickClinicalAlert(
-  histories: { pet: Pet; history: MedicalHistory | null }[],
+  histories: {
+    pet: Pet;
+    history: MedicalHistory | null;
+    upcoming?: UpcomingVaccination[] | null;
+  }[],
   today: string,
 ): ClinicalAlert | null {
   const alerts: ClinicalAlert[] = [];
   const overdue = histories
-    .flatMap(({ pet, history }) =>
-      (history?.vaccinations ?? []).filter((v) => v.isOverdueOn(today)).map((v) => ({ pet, v })),
+    .flatMap(({ pet, history, upcoming }) =>
+      (upcoming
+        ? upcoming.filter((v) => v.overdue).map((v) => ({ vaccineName: v.vaccineName, nextDoseOn: v.nextDoseOn }))
+        : (history?.vaccinations ?? []).filter((v) => v.isOverdueOn(today))
+      ).map((v) => ({ pet, v })),
     )
     .sort((a, b) => (a.v.nextDoseOn ?? '').localeCompare(b.v.nextDoseOn ?? ''));
   for (const { pet, v } of overdue) {
@@ -356,6 +396,24 @@ export function pickClinicalAlert(
     }
   }
   return alerts.length ? { ...alerts[0], others: alerts.length - 1 } : null;
+}
+
+/** Refuerzos de todas las mascotas para la tarjeta del panel, el más urgente primero. */
+export function toVaccineReminders(
+  histories: { pet: Pet; upcoming?: UpcomingVaccination[] | null }[],
+): VaccineReminder[] {
+  return histories
+    .flatMap(({ pet, upcoming }) =>
+      (upcoming ?? []).map((v) => ({
+        petId: pet.id,
+        pet: pet.name,
+        vaccine: v.vaccineName,
+        dueOn: v.nextDoseOn,
+        overdue: v.overdue,
+        daysUntilDue: v.daysUntilDue,
+      })),
+    )
+    .sort((a, b) => a.daysUntilDue - b.daysUntilDue || a.pet.localeCompare(b.pet));
 }
 
 /** Lo que hace falta para mostrar un tratamiento vigente. */

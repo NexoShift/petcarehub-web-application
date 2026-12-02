@@ -245,6 +245,14 @@
         "allergyDetail": "Tell your vet before any medication.",
         "allergyBadge": "Severe allergy",
         "others": "{{count}} more alert(s) in the medical record"
+      },
+      "vaccines": {
+        "title": "Upcoming vaccines",
+        "history": "See history",
+        "overdue": "Overdue {{count}} d",
+        "today": "Due today",
+        "inDays": "In {{count}} d",
+        "none": "No boosters in the next 30 days."
       }
     },
     "vet": {
@@ -314,7 +322,15 @@
         "newConsultation": "New consultation"
       },
       "noPatientsYet": "No patients registered in the clinic yet.",
-      "openAssistant": "Open assistant"
+      "openAssistant": "Open assistant",
+      "vaccines": {
+        "title": "Vaccine boosters",
+        "more": "+{{count}} more",
+        "overdue": "Overdue {{count}} d",
+        "today": "Due today",
+        "inDays": "In {{count}} d",
+        "none": "No patient has boosters in the next 30 days."
+      }
     }
   },
   "enums": {
@@ -1177,7 +1193,18 @@
       "petUnavailable": "The clinic or pet is no longer available.",
       "registerError": "Unable to register the pet as a clinic patient.",
       "petArchived": "The owner archived this pet. It cannot be registered as a patient.",
-      "archived": "Archived by the owner"
+      "archived": "Archived by the owner",
+      "discharge": "Discharge",
+      "dischargeWarning": "The clinic will stop seeing {{name}} and its history. You can register it again with its code when it comes back.",
+      "dischargeReason": "Reason (optional)",
+      "confirmDischarge": "Confirm discharge",
+      "discharging": "Discharging...",
+      "discharged": "{{name}} was discharged. It no longer shows in your patients.",
+      "dischargeOpenConsultation": "It has an open consultation in the clinic. Complete or cancel it before discharging.",
+      "dischargeNotPatient": "This pet is no longer a patient of the clinic. Refresh the list.",
+      "dischargeNotAllowed": "Only the clinic owner can discharge a patient.",
+      "dischargeReasonTooLong": "The reason allows up to 500 characters.",
+      "dischargeError": "The patient could not be discharged. Try again."
     },
     "consultingRooms": {
       "back": "Back to my clinic",
@@ -1438,7 +1465,11 @@
       "sessionExpired": "Your session expired. Sign in again.",
       "unexpected": "An unexpected error occurred. Please try again.",
       "invalidTreatmentDates": "The end date cannot be before the start date.",
-      "invalidPrescription": "The prescription needs 1 to 15 medications with name, dosage, frequency and duration."
+      "invalidPrescription": "The prescription needs 1 to 15 medications with name, dosage, frequency and duration.",
+      "treatmentNotActive": "This treatment is no longer active or the consultation was cancelled. Reload the consultation.",
+      "treatmentNotAllowed": "Only a veterinarian of the consultation clinic can change the treatment.",
+      "suspensionReasonRequired": "Write why the treatment is suspended.",
+      "petNotPatient": "The pet is no longer a patient of the clinic. Register it again with its code to see it."
     },
     "phases": {
       "nav": "Consultation phases",
@@ -1734,7 +1765,20 @@
       "submit": "Register treatment",
       "registered": "Treatment registered",
       "range": "From {{start}} to {{end}}",
-      "from": "Since {{start}}"
+      "from": "Since {{start}}",
+      "complete": "Complete",
+      "suspend": "Suspend",
+      "completeReason": "Comment (optional)",
+      "suspendReason": "Reason for the suspension",
+      "confirmComplete": "Mark as finished",
+      "confirmSuspend": "Suspend treatment",
+      "cancelChange": "Cancel",
+      "completed": "Treatment finished",
+      "suspended": "Treatment suspended",
+      "changedOn": {
+        "COMPLETED": "Finished on {{date}}.",
+        "SUSPENDED": "Suspended on {{date}}."
+      }
     },
     "prescriptions": {
       "title": "Prescription",
@@ -1767,6 +1811,25 @@
       "noCurrent": "No treatments in progress.",
       "past": "Earlier",
       "fromConsultation": "Consultation of {{date}}"
+    },
+    "agenda": {
+      "title": "Clinic agenda",
+      "refresh": "Refresh the agenda",
+      "petNumber": "Pet No. {{id}}",
+      "filters": {
+        "CREATED": "Waiting room",
+        "IN_PROGRESS": "In progress",
+        "COMPLETED": "Completed",
+        "CANCELLED": "Cancelled",
+        "ALL": "All"
+      },
+      "empty": {
+        "CREATED": "No patients are waiting.",
+        "IN_PROGRESS": "No consultations in progress.",
+        "COMPLETED": "No completed consultations yet.",
+        "CANCELLED": "No cancelled consultations.",
+        "ALL": "The clinic has no consultations yet."
+      }
     }
   },
   "notFound": {
@@ -1858,11 +1921,30 @@
       "petNotFound": "We could not find that pet.",
       "notAllowed": "You are not allowed to view or edit this medical history.",
       "sessionExpired": "Your session expired. Sign in again.",
-      "unexpected": "We could not load the medical history. Try again."
+      "unexpected": "We could not load the medical history. Try again.",
+      "recordNotFound": "That record is no longer in the history.",
+      "recordAlreadyVoided": "That record was already voided.",
+      "voidNotAllowed": "You cannot void this record. The owner voids only the allergies they reported, and a vaccination is voided only by a vet of the clinic that recorded it.",
+      "voidReasonRequired": "Write the reason for voiding (up to 500 characters)."
     },
     "access": {
       "granted": "The owner gave you access to other clinics' history until {{date}}.",
       "ownClinicOnly": "You see your clinic's records and allergies. To see other clinics' history, ask the owner to grant access from the mobile app."
+    },
+    "void": {
+      "action": "Void",
+      "hint": "Void only what was entered by mistake. It stays stored with the reason, but leaves the history, the reminders and the AI.",
+      "reason": "Reason for voiding",
+      "reasonRequired": "Write the reason.",
+      "cancel": "Cancel",
+      "confirm": "Void record",
+      "saving": "Voiding...",
+      "voided": "Voided",
+      "note": "Voided on {{date}}: {{reason}}",
+      "showVoided": "Show voided",
+      "hideVoided": "Hide voided",
+      "allergyDone": "Allergy voided.",
+      "vaccinationDone": "Vaccination voided."
     }
   },
   "plan": {

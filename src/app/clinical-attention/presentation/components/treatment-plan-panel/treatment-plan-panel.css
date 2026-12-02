@@ -21,3 +21,9 @@
 .remove-row { grid-column: 1 / -1; justify-self: end; margin-bottom: 8px; }
 #add-medication { align-self: flex-start; margin: 12px 0; }
 @media (max-width: 560px) { .med-row { grid-template-columns: 1fr; } }
+
+/* Completar o suspender un tratamiento (API 2.2.0) */
+.status-note { color: var(--color-text-muted); }
+.status-actions { justify-content: flex-start; margin-top: 8px; }
+.status-actions .suspend { color: #a4422f; }
+.status-change { display: flex; flex-direction: column; gap: 4px; margin-top: 10px; padding: 12px 12px 4px; border: 1px solid #EEF1F5; border-radius: 12px; background: #F7F9FB; }

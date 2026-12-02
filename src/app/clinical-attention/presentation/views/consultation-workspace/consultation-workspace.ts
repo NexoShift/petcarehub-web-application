@@ -35,6 +35,10 @@ import { PrescriptionInput, RegisterPrescriptionCommand } from '../../../domain/
 import { RegisterTreatmentCommand, TreatmentInput } from '../../../domain/model/register-treatment.command';
 import { TreatmentPlanPanel } from '../../components/treatment-plan-panel/treatment-plan-panel';
 import {
+  ChangeTreatmentStatusCommand,
+  TreatmentStatusInput,
+} from '../../../domain/model/change-treatment-status.command';
+import {
   AnamnesisFormValue,
   AnamnesisPanel,
 } from '../../components/anamnesis-panel/anamnesis-panel';
@@ -310,6 +314,21 @@ export class ConsultationWorkspace {
     const command = this.build(() => new RegisterTreatmentCommand(consultation.id, value));
     if (!command) return;
     await this.notify(this.store.registerTreatment(command), 'clinicalAttention.treatments.registered');
+  }
+
+  /** Any veterinarian of the clinic, also after the consultation was completed (API 2.2.0). */
+  protected async changeTreatmentStatus(
+    consultation: ClinicalConsultation,
+    value: TreatmentStatusInput,
+  ): Promise<void> {
+    const command = this.build(() => new ChangeTreatmentStatusCommand(consultation.id, value));
+    if (!command) return;
+    await this.notify(
+      this.store.changeTreatmentStatus(command),
+      command.action === 'suspend'
+        ? 'clinicalAttention.treatments.suspended'
+        : 'clinicalAttention.treatments.completed',
+    );
   }
 
   protected async registerPrescription(

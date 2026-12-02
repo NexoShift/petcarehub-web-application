@@ -539,3 +539,56 @@
   font-size: 11px;
   font-weight: 650;
 }
+
+/* --------------------------------------------------
+   Alta del paciente (API 2.2.0)
+-------------------------------------------------- */
+.patient-card {
+  flex-wrap: wrap;
+}
+
+.discharge-button {
+  flex-basis: 100%;
+  border-radius: 999px;
+  color: #a1362b;
+}
+
+.discharge-form {
+  display: flex;
+  flex-basis: 100%;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid #e3eaf2;
+}
+
+.discharge-warning {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+  color: #4d5b72;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.discharge-warning app-icon {
+  flex: none;
+  color: #c2410c;
+}
+
+.discharge-reason {
+  width: 100%;
+}
+
+.discharge-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.discharge-confirm {
+  border-radius: 999px;
+  background: #c0392b;
+  color: #fff;
+}

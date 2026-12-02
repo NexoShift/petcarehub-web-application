@@ -129,6 +129,36 @@
           <a class="link center" routerLink="/clinical-exams">{{ 'dashboard.vet.allExams' | translate }} <app-icon name="arrow-right" [size]="14" /></a>
         </article>
 
+        <article class="card reveal" style="--i: 7" id="clinic-vaccine-reminders">
+          <div class="card-header">
+            <h2><app-icon name="syringe" [size]="18" /> {{ 'dashboard.vet.vaccines.title' | translate }}</h2>
+            @if (d.vaccinesTotal > d.vaccines.length) {
+              <small class="more">{{ 'dashboard.vet.vaccines.more' | translate: { count: d.vaccinesTotal - d.vaccines.length } }}</small>
+            }
+          </div>
+          <ul class="list">
+            @for (v of d.vaccines; track v.petId + '-' + v.vaccine) {
+              <li>
+                <a class="row-link" routerLink="/medical-history" [queryParams]="{ petId: v.petId }">
+                  <strong>{{ v.patient }} <span class="reason">· {{ v.vaccine }}</span></strong>
+                  <small>{{ v.dueOn | date: 'dd/MM/yyyy' : 'UTC' }}</small>
+                </a>
+                <span class="chip" [class.danger]="v.overdue" [class.warning]="!v.overdue">
+                  @if (v.overdue) {
+                    {{ 'dashboard.vet.vaccines.overdue' | translate: { count: -v.daysUntilDue } }}
+                  } @else if (v.daysUntilDue === 0) {
+                    {{ 'dashboard.vet.vaccines.today' | translate }}
+                  } @else {
+                    {{ 'dashboard.vet.vaccines.inDays' | translate: { count: v.daysUntilDue } }}
+                  }
+                </span>
+              </li>
+            } @empty {
+              <li class="empty-row">{{ 'dashboard.vet.vaccines.none' | translate }}</li>
+            }
+          </ul>
+        </article>
+
         <article class="card reveal" style="--i: 7">
           <div class="card-header">
             <h2><app-icon name="history" [size]="18" /> {{ 'dashboard.vet.recent' | translate }}</h2>

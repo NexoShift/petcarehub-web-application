@@ -13,6 +13,8 @@ import { RegisterDiagnosisCommand } from '../domain/model/register-diagnosis.com
 import { RegisterPhysiologicalAssessmentCommand } from '../domain/model/register-physiological-assessment.command';
 import { RegisterPrescriptionCommand } from '../domain/model/register-prescription.command';
 import { RegisterTreatmentCommand } from '../domain/model/register-treatment.command';
+import { ChangeTreatmentStatusCommand } from '../domain/model/change-treatment-status.command';
+import { ConsultationStatus } from '../domain/enums/consultation-status.enum';
 import { CLINICAL_ATTENTION_REPOSITORY } from '../infrastructure/repositories/clinical-attention.token';
 
 type Status = 'idle' | 'loading' | 'saving' | 'loaded' | 'error';
@@ -27,6 +29,9 @@ export class ClinicalAttentionStore {
   private readonly errorState = signal<ClinicalAttentionErrorCode | null>(null);
   private readonly pendingItemsState = signal<readonly string[]>([]);
   private readonly petHistoryState = signal<ClinicalConsultation[]>([]);
+  private readonly agendaState = signal<ClinicalConsultation[]>([]);
+  private readonly agendaLoadingState = signal(false);
+  private readonly agendaErrorState = signal<ClinicalAttentionErrorCode | null>(null);
 
   readonly petConsultations = this.petConsultationsState.asReadonly();
   readonly consultation = this.consultationState.asReadonly();
@@ -35,6 +40,10 @@ export class ClinicalAttentionStore {
   readonly pendingItems = this.pendingItemsState.asReadonly();
   /** Earlier consultations of the pet of the open consultation (context for the veterinarian). */
   readonly petHistory = this.petHistoryState.asReadonly();
+  /** Consultations of the clinic (agenda), kept apart from the pet list and its error. */
+  readonly agenda = this.agendaState.asReadonly();
+  readonly agendaLoading = this.agendaLoadingState.asReadonly();
+  readonly agendaError = this.agendaErrorState.asReadonly();
   readonly isLoading = computed(() => this.status() === 'loading');
   readonly isSaving = computed(() => this.status() === 'saving');
 
@@ -42,6 +51,23 @@ export class ClinicalAttentionStore {
     return this.run('loading', async () => {
       this.petConsultationsState.set(await this.repository.findByPetId(petId));
     });
+  }
+
+  async loadClinicAgenda(clinicId: number, status?: ConsultationStatus | null): Promise<boolean> {
+    this.agendaLoadingState.set(true);
+    this.agendaErrorState.set(null);
+    try {
+      this.agendaState.set(await this.repository.findByClinicId(clinicId, status));
+      return true;
+    } catch (error) {
+      this.agendaState.set([]);
+      this.agendaErrorState.set(
+        error instanceof ClinicalAttentionError ? error.code : ClinicalAttentionErrorCode.Unexpected,
+      );
+      return false;
+    } finally {
+      this.agendaLoadingState.set(false);
+    }
   }
 
   /** Loads the pet history without touching the loading state or the error of the screen. */
@@ -92,6 +118,10 @@ export class ClinicalAttentionStore {
 
   registerTreatment(command: RegisterTreatmentCommand): Promise<boolean> {
     return this.save(() => this.repository.registerTreatment(command));
+  }
+
+  changeTreatmentStatus(command: ChangeTreatmentStatusCommand): Promise<boolean> {
+    return this.save(() => this.repository.changeTreatmentStatus(command));
   }
 
   registerPrescription(command: RegisterPrescriptionCommand): Promise<boolean> {

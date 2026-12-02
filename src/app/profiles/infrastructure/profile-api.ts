@@ -255,6 +255,17 @@ export class ProfileApi {
   }
 
   /**
+   * Discharges a patient of a clinic.
+   */
+  dischargeClinicPatient(
+    clinicId: number,
+    petId: number,
+    reason: string | null,
+  ): Observable<ClinicPatient> {
+    return this.clinicPatientsEndpoint.discharge(clinicId, petId, reason);
+  }
+
+  /**
    * Retrieves pets registered as patients of a clinic.
    */
   getPatientsByClinicId(clinicId: number): Observable<Pet[]> {

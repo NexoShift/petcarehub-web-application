@@ -101,7 +101,7 @@ Sign in with Google appears only when `googleClientId` is set in the environment
 | `npm start` | Development server with live reload |
 | `npm run build` | Production build in `dist/` |
 | `npm run watch` | Development build in watch mode |
-| `npm test` | Unit tests with Vitest (253 tests in 2.1.0) |
+| `npm test` | Unit tests with Vitest (278 tests in 2.2.0) |
 
 ## CI/CD
 

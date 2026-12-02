@@ -28,6 +28,48 @@
                   {{ 'clinicalAttention.treatments.from' | translate: { start: (t.startDate | date: 'dd/MM/yyyy') } }}
                 }
               </p>
+              @if (!t.isActive && (t.statusReason || t.statusChangedAt)) {
+                <p class="meta status-note" [id]="'treatment-status-note-' + t.id">
+                  <app-icon name="info" [size]="13" />
+                  @if (t.statusChangedAt) {
+                    {{ ('clinicalAttention.treatments.changedOn.' + t.status) | translate: { date: (t.statusChangedAt | date: 'dd/MM/yyyy') } }}
+                  }
+                  @if (t.statusReason) { {{ t.statusReason }} }
+                </p>
+              }
+              @if (showStatusActions() && t.isActive) {
+                @if (statusChange()?.treatmentId === t.id) {
+                  <div class="status-change" [id]="'treatment-status-form-' + t.id">
+                    <mat-form-field appearance="outline" class="full-width">
+                      <mat-label>
+                        {{ (statusChange()?.action === 'suspend' ? 'clinicalAttention.treatments.suspendReason' : 'clinicalAttention.treatments.completeReason') | translate }}
+                      </mat-label>
+                      <input [id]="'treatment-status-reason-' + t.id" matInput [formControl]="statusReason" [maxlength]="limits.treatmentStatusReason" />
+                    </mat-form-field>
+                    @if (statusReason.touched && reasonMissing) {
+                      <p class="error-message" role="alert">{{ 'clinicalAttention.errors.suspensionReasonRequired' | translate }}</p>
+                    }
+                    <div class="actions">
+                      <button mat-stroked-button type="button" (click)="cancelStatusChange()">
+                        {{ 'clinicalAttention.treatments.cancelChange' | translate }}
+                      </button>
+                      <button [id]="'treatment-status-confirm-' + t.id" mat-flat-button type="button" [disabled]="saving()" (click)="confirmStatusChange()">
+                        {{ (statusChange()?.action === 'suspend' ? 'clinicalAttention.treatments.confirmSuspend' : 'clinicalAttention.treatments.confirmComplete') | translate }}
+                      </button>
+                    </div>
+                  </div>
+                } @else {
+                  <div class="actions status-actions">
+                    <button [id]="'treatment-complete-' + t.id" mat-stroked-button type="button" [disabled]="saving()" (click)="startStatusChange(t, 'complete')">
+                      <app-icon name="check" [size]="15" />
+                      {{ 'clinicalAttention.treatments.complete' | translate }}
+                    </button>
+                    <button [id]="'treatment-suspend-' + t.id" mat-stroked-button type="button" class="suspend" [disabled]="saving()" (click)="startStatusChange(t, 'suspend')">
+                      {{ 'clinicalAttention.treatments.suspend' | translate }}
+                    </button>
+                  </div>
+                }
+              }
             </li>
           }
         </ul>

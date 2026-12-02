@@ -190,3 +190,7 @@ a.pet-card { display: block; color: inherit; text-decoration: none; cursor: poin
 .general-note { display: flex; align-items: flex-start; gap: 6px; margin: 0; color: var(--color-text-muted); font-size: 12px; line-height: 1.5; }
 .treatment-footer .muted { color: var(--color-text-muted); font-size: 12px; }
 .clinic-line { display: flex; align-items: center; gap: 6px; }
+
+/* Refuerzos de vacunas (API 2.2.0): en rojo si ya vencieron */
+.date.overdue { background: #FEF3F2; box-shadow: none; }
+.date.overdue small, .date.overdue strong { color: #B42318; }

@@ -51,6 +51,7 @@ describe('ConsultationWorkspace', () => {
   beforeEach(() => {
     repository = {
       findByPetId: vi.fn().mockResolvedValue([]),
+      findByClinicId: vi.fn().mockResolvedValue([]),
       findById: vi.fn(),
       create: vi.fn(),
       start: vi.fn(),
@@ -61,6 +62,7 @@ describe('ConsultationWorkspace', () => {
       reevaluateDiagnosis: vi.fn(),
       registerTreatment: vi.fn(),
       registerPrescription: vi.fn(),
+      changeTreatmentStatus: vi.fn(),
       complete: vi.fn(),
       cancel: vi.fn(),
     };
