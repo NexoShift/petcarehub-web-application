@@ -1742,7 +1742,8 @@
       "noExams": "En esta consulta no se pidieron exámenes.",
       "seeExams": "Ver resultados y archivos",
       "treatmentPlan": "Tratamiento y receta",
-      "explainWithAi": "Explicar con IA"
+      "explainWithAi": "Explicar con IA",
+      "backToHistory": "Volver a la historia clínica"
     },
     "treatmentStatus": {
       "ACTIVE": "Activo",
