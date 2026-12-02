@@ -8,9 +8,11 @@ import { MedicalHistoryErrorCode } from '../../domain/model/medical-history-erro
 import { RecordAllergyCommand } from '../../domain/model/record-allergy.command';
 import { RecordVaccinationCommand } from '../../domain/model/record-vaccination.command';
 import { UpcomingVaccination } from '../../domain/model/upcoming-vaccination';
+import { VoidMedicalRecordCommand } from '../../domain/model/void-medical-record.command';
 import { MedicalHistoryRepository } from '../../domain/repositories/medical-history.repository';
 import {
   toMedicalHistory,
+  MedicalHistoryErrorContext,
   toMedicalHistoryError,
   toUpcomingVaccination,
 } from '../acl/medical-history-assemblers';
@@ -23,8 +25,28 @@ export class HttpMedicalHistoryRepository implements MedicalHistoryRepository {
     return `${environment.apiBaseUrl}/pets/${petId}/medical-history`;
   }
 
-  async findByPetId(petId: number): Promise<MedicalHistory> {
-    return toMedicalHistory(await this.send(this.http.get<MedicalHistoryResponse>(this.url(petId))));
+  async findByPetId(petId: number, includeVoided = false): Promise<MedicalHistory> {
+    const params = includeVoided ? new HttpParams().set('includeVoided', true) : undefined;
+    return toMedicalHistory(
+      await this.send(this.http.get<MedicalHistoryResponse>(this.url(petId), { params })),
+    );
+  }
+
+  async voidRecord(command: VoidMedicalRecordCommand): Promise<MedicalHistory> {
+    const path = command.record === 'allergy' ? 'allergies' : 'vaccinations';
+    const response = await this.send(
+      this.http.put<MedicalHistoryResponse>(
+        `${this.url(command.petId)}/${path}/${command.recordId}/void`,
+        { reason: command.reason },
+      ),
+      MedicalHistoryErrorCode.VoidReasonRequired,
+      {
+        forbidden: MedicalHistoryErrorCode.VoidNotAllowed,
+        notFound: MedicalHistoryErrorCode.RecordNotFound,
+        conflict: MedicalHistoryErrorCode.RecordAlreadyVoided,
+      },
+    );
+    return toMedicalHistory(response);
   }
 
   async recordAllergy(command: RecordAllergyCommand): Promise<MedicalHistory> {
@@ -71,11 +93,15 @@ export class HttpMedicalHistoryRepository implements MedicalHistoryRepository {
     return response.map(toUpcomingVaccination);
   }
 
-  private async send<T>(request: Observable<T>, badRequestCode?: MedicalHistoryErrorCode): Promise<T> {
+  private async send<T>(
+    request: Observable<T>,
+    badRequestCode?: MedicalHistoryErrorCode,
+    context?: MedicalHistoryErrorContext,
+  ): Promise<T> {
     try {
       return await firstValueFrom(request);
     } catch (error) {
-      throw toMedicalHistoryError((error as ApiError).status ?? 0, badRequestCode);
+      throw toMedicalHistoryError((error as ApiError).status ?? 0, badRequestCode, context);
     }
   }
 }

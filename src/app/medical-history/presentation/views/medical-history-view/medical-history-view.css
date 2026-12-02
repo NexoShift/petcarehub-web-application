@@ -216,3 +216,25 @@
   .stat { padding: 10px 12px; }
   .stat strong { font-size: 21px; }
 }
+
+/* Registros anulados (API 2.2.0) */
+.voided-toggle {
+  align-self: center;
+  display: inline-flex; align-items: center; gap: 6px; margin-left: auto;
+  padding: 6px 12px; border: 1px solid #e1e8f2; border-radius: 999px;
+  background: #fff; color: #475467; font: inherit; font-size: 13px; cursor: pointer;
+}
+.voided-toggle.active { border-color: #98a2b3; background: #f2f4f7; color: #10254b; }
+.void-link {
+  margin-left: auto; padding: 0; border: 0; background: none;
+  color: #b42318; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer;
+}
+.vax th .void-link { display: block; margin: 4px 0 0; }
+.void-link:hover { text-decoration: underline; }
+.item.voided, .vax tr.voided { opacity: .65; }
+.item.voided .item-head strong, .vax tr.voided .vax-name { text-decoration: line-through; }
+.vax tr.voided .due { background: none; color: inherit; }
+.item.voided { border-left-color: #98a2b3; background: #f9fafb; }
+.pill-voided { background: #f2f4f7; color: #475467; }
+.void-note { display: block; color: #667085; font-size: 12px; font-style: italic; text-decoration: none; }
+.vax tr.void-row td { border-top: 0; padding-top: 0; }

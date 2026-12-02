@@ -7,6 +7,8 @@ export interface AllergyResponse {
   notes: string | null;
   reportedBy: string;
   recordedAt: string;
+  voidedAt?: string | null;
+  voidReason?: string | null;
 }
 
 export interface VaccinationResponse {
@@ -19,6 +21,8 @@ export interface VaccinationResponse {
   notes: string | null;
   veterinarianId: number | null;
   clinicId: number | null;
+  voidedAt?: string | null;
+  voidReason?: string | null;
 }
 
 /** GET /pets/{id}/medical-history/upcoming-vaccinations and /clinics/{id}/upcoming-vaccinations. */

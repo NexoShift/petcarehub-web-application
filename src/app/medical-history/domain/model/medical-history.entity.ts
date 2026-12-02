@@ -21,13 +21,22 @@ export class MedicalHistory {
     this.entries = [...entries].sort((a, b) => b.occurredAt.getTime() - a.occurredAt.getTime());
   }
 
+  /** Records in force: the voided ones only come when asked for (?includeVoided=true). */
+  get activeAllergies(): Allergy[] {
+    return this.allergies.filter((a) => !a.isVoided);
+  }
+
+  get activeVaccinations(): Vaccination[] {
+    return this.vaccinations.filter((v) => !v.isVoided);
+  }
+
   get hasSevereAllergy(): boolean {
-    return this.allergies.some((a) => a.isSevere);
+    return this.activeAllergies.some((a) => a.isSevere);
   }
 
   /** Vaccinations whose next dose is overdue or due soon, nearest first. */
   pendingDoses(today: string): Vaccination[] {
-    return this.vaccinations
+    return this.activeVaccinations
       .filter((v) => v.isOverdueOn(today) || v.isDueSoonOn(today))
       .sort((a, b) => (a.nextDoseOn ?? '').localeCompare(b.nextDoseOn ?? ''));
   }

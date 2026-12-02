@@ -7,4 +7,5 @@ export const MEDICAL_HISTORY_FIELD_LIMITS = {
   batchNumber: 50,
   vaccinationNotes: 1000,
   maxDoseNumber: 20,
+  voidReason: 500,
 } as const;

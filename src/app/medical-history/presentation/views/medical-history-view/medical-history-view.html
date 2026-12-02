@@ -100,8 +100,8 @@
           <div class="loading"><mat-spinner diameter="40" /></div>
         } @else if (store.history(); as history) {
           <div class="stats">
-            <div class="stat"><strong id="stat-allergies">{{ history.allergies.length }}</strong><span>{{ 'medicalHistory.stats.allergies' | translate }}</span></div>
-            <div class="stat"><strong id="stat-vaccinations">{{ history.vaccinations.length }}</strong><span>{{ 'medicalHistory.stats.vaccinations' | translate }}</span></div>
+            <div class="stat"><strong id="stat-allergies">{{ history.activeAllergies.length }}</strong><span>{{ 'medicalHistory.stats.allergies' | translate }}</span></div>
+            <div class="stat"><strong id="stat-vaccinations">{{ history.activeVaccinations.length }}</strong><span>{{ 'medicalHistory.stats.vaccinations' | translate }}</span></div>
             <div class="stat"><strong id="stat-events">{{ history.entries.length }}</strong><span>{{ 'medicalHistory.stats.events' | translate }}</span></div>
           </div>
 
@@ -125,6 +125,13 @@
                     [attr.aria-selected]="tab() === 'timeline'" (click)="tab.set('timeline')">
               {{ 'medicalHistory.tabs.timeline' | translate }} <span class="tab-count">{{ history.entries.length }}</span>
             </button>
+            @if (tab() === 'summary') {
+              <button type="button" id="toggle-voided" class="voided-toggle" [class.active]="store.includeVoided()"
+                      [attr.aria-pressed]="store.includeVoided()" (click)="toggleVoided()">
+                <app-icon name="eye" [size]="14" />
+                {{ (store.includeVoided() ? 'medicalHistory.void.hideVoided' : 'medicalHistory.void.showVoided') | translate }}
+              </button>
+            }
           </div>
 
           @if (tab() === 'summary') {
@@ -144,14 +151,32 @@
               @if (history.allergies.length) {
                 <ul id="allergy-list" class="items">
                   @for (a of history.allergies; track a.id) {
-                    <li class="item allergy" [class]="'sev-' + a.severity">
+                    <li class="item allergy" [class]="'item allergy sev-' + a.severity" [class.voided]="a.isVoided" [id]="'allergy-' + a.id">
                       <div class="item-head">
                         <strong>{{ a.allergen }}</strong>
-                        <span class="pill" [class]="'pill-' + a.severity">{{ 'medicalHistory.severity.' + a.severity | translate }}</span>
+                        @if (a.isVoided) {
+                          <span class="pill pill-voided">{{ 'medicalHistory.void.voided' | translate }}</span>
+                        } @else {
+                          <span class="pill" [class]="'pill-' + a.severity">{{ 'medicalHistory.severity.' + a.severity | translate }}</span>
+                        }
                       </div>
                       @if (a.reaction) { <p>{{ a.reaction }}</p> }
                       @if (a.notes) { <p class="notes">{{ a.notes }}</p> }
-                      <small class="meta">{{ 'medicalHistory.allergies.reportedBy.' + a.reportedBy | translate }} · {{ a.recordedAt | date: 'dd/MM/yyyy' }}</small>
+                      <small class="meta">
+                        {{ 'medicalHistory.allergies.reportedBy.' + a.reportedBy | translate }} · {{ a.recordedAt | date: 'dd/MM/yyyy' }}
+                        @if (canVoidAllergy(a) && voiding() !== voidKey('allergy', a.id)) {
+                          <button type="button" class="void-link" [id]="'void-allergy-' + a.id" (click)="startVoid('allergy', a.id)">
+                            {{ 'medicalHistory.void.action' | translate }}
+                          </button>
+                        }
+                      </small>
+                      @if (a.isVoided) {
+                        <p class="void-note">{{ 'medicalHistory.void.note' | translate: { date: (a.voidedAt | date: 'dd/MM/yyyy'), reason: a.voidReason } }}</p>
+                      }
+                      @if (voiding() === voidKey('allergy', a.id)) {
+                        <app-void-record-form [formId]="'void-allergy-form-' + a.id" [saving]="store.isSaving()"
+                                              (confirmed)="voidRecord('allergy', a.id, $event)" (cancelled)="voiding.set(null)" />
+                      }
                     </li>
                   }
                 </ul>
@@ -187,9 +212,16 @@
                     </thead>
                     <tbody>
                       @for (v of history.vaccinations; track v.id) {
-                        <tr>
-                          <th scope="row">{{ v.vaccineName }}
+                        <tr [class.voided]="v.isVoided" [id]="'vaccination-' + v.id">
+                          <th scope="row"><span class="vax-name">{{ v.vaccineName }}</span>
                             @if (v.batchNumber) { <small>{{ 'medicalHistory.vaccinations.batchShort' | translate: { batch: v.batchNumber } }}</small> }
+                            @if (v.isVoided) {
+                              <small class="void-note">{{ 'medicalHistory.void.note' | translate: { date: (v.voidedAt | date: 'dd/MM/yyyy'), reason: v.voidReason } }}</small>
+                            } @else if (canVoidVaccination(v) && voiding() !== voidKey('vaccination', v.id)) {
+                              <button type="button" class="void-link" [id]="'void-vaccination-' + v.id" (click)="startVoid('vaccination', v.id)">
+                                {{ 'medicalHistory.void.action' | translate }}
+                              </button>
+                            }
                           </th>
                           <td>{{ v.doseNumber ?? '—' }}</td>
                           <td>{{ v.appliedOn | date: 'dd/MM/yyyy' }}</td>
@@ -203,6 +235,14 @@
                             @if (v.clinicId !== null && clinicNames()[v.clinicId]) { <small>{{ clinicNames()[v.clinicId] }}</small> }
                           </td>
                         </tr>
+                        @if (voiding() === voidKey('vaccination', v.id)) {
+                          <tr class="void-row">
+                            <td colspan="5">
+                              <app-void-record-form [formId]="'void-vaccination-form-' + v.id" [saving]="store.isSaving()"
+                                                    (confirmed)="voidRecord('vaccination', v.id, $event)" (cancelled)="voiding.set(null)" />
+                            </td>
+                          </tr>
+                        }
                       }
                     </tbody>
                   </table>
