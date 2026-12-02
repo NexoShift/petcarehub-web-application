@@ -1921,11 +1921,30 @@
       "petNotFound": "We could not find that pet.",
       "notAllowed": "You are not allowed to view or edit this medical history.",
       "sessionExpired": "Your session expired. Sign in again.",
-      "unexpected": "We could not load the medical history. Try again."
+      "unexpected": "We could not load the medical history. Try again.",
+      "recordNotFound": "That record is no longer in the history.",
+      "recordAlreadyVoided": "That record was already voided.",
+      "voidNotAllowed": "You cannot void this record. The owner voids only the allergies they reported, and a vaccination is voided only by a vet of the clinic that recorded it.",
+      "voidReasonRequired": "Write the reason for voiding (up to 500 characters)."
     },
     "access": {
       "granted": "The owner gave you access to other clinics' history until {{date}}.",
       "ownClinicOnly": "You see your clinic's records and allergies. To see other clinics' history, ask the owner to grant access from the mobile app."
+    },
+    "void": {
+      "action": "Void",
+      "hint": "Void only what was entered by mistake. It stays stored with the reason, but leaves the history, the reminders and the AI.",
+      "reason": "Reason for voiding",
+      "reasonRequired": "Write the reason.",
+      "cancel": "Cancel",
+      "confirm": "Void record",
+      "saving": "Voiding...",
+      "voided": "Voided",
+      "note": "Voided on {{date}}: {{reason}}",
+      "showVoided": "Show voided",
+      "hideVoided": "Hide voided",
+      "allergyDone": "Allergy voided.",
+      "vaccinationDone": "Vaccination voided."
     }
   },
   "plan": {
