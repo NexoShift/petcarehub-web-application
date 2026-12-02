@@ -1438,7 +1438,10 @@
       "sessionExpired": "Tu sesión expiró. Vuelve a iniciar sesión.",
       "unexpected": "Ocurrió un error inesperado. Inténtalo otra vez.",
       "invalidTreatmentDates": "La fecha de fin no puede ser anterior a la de inicio.",
-      "invalidPrescription": "La receta necesita de 1 a 15 medicamentos con nombre, dosis, frecuencia y duración."
+      "invalidPrescription": "La receta necesita de 1 a 15 medicamentos con nombre, dosis, frecuencia y duración.",
+      "treatmentNotActive": "Este tratamiento ya no está activo o la consulta fue cancelada. Recarga la consulta.",
+      "treatmentNotAllowed": "Solo un veterinario de la clínica de la consulta puede cambiar el tratamiento.",
+      "suspensionReasonRequired": "Escribe por qué se suspende el tratamiento."
     },
     "phases": {
       "nav": "Fases de la consulta",
@@ -1734,7 +1737,20 @@
       "submit": "Registrar tratamiento",
       "registered": "Tratamiento registrado",
       "range": "Del {{start}} al {{end}}",
-      "from": "Desde el {{start}}"
+      "from": "Desde el {{start}}",
+      "complete": "Completar",
+      "suspend": "Suspender",
+      "completeReason": "Comentario (opcional)",
+      "suspendReason": "Motivo de la suspensión",
+      "confirmComplete": "Marcar como terminado",
+      "confirmSuspend": "Suspender tratamiento",
+      "cancelChange": "Cancelar",
+      "completed": "Tratamiento terminado",
+      "suspended": "Tratamiento suspendido",
+      "changedOn": {
+        "COMPLETED": "Terminado el {{date}}.",
+        "SUSPENDED": "Suspendido el {{date}}."
+      }
     },
     "prescriptions": {
       "title": "Receta",

@@ -14,6 +14,7 @@ import { RegisterDiagnosisCommand } from '../../domain/model/register-diagnosis.
 import { RegisterPhysiologicalAssessmentCommand } from '../../domain/model/register-physiological-assessment.command';
 import { RegisterPrescriptionCommand } from '../../domain/model/register-prescription.command';
 import { RegisterTreatmentCommand } from '../../domain/model/register-treatment.command';
+import { ChangeTreatmentStatusCommand } from '../../domain/model/change-treatment-status.command';
 import { ClinicalAttentionRepository } from '../../domain/repositories/clinical-attention.repository';
 import {
   ErrorContext,
@@ -131,6 +132,16 @@ export class HttpClinicalAttentionRepository implements ClinicalAttentionReposit
     const url = this.url(command.consultationId, `diagnoses/${command.diagnosisId}/reevaluations`);
     return this.read(this.http.post<ClinicalConsultationResponse>(url, body), {
       conflict: ClinicalAttentionErrorCode.DiagnosisConflict,
+    });
+  }
+
+  /** API 2.2.0: PUT .../treatments/{id}/complete or /suspend. Answers the whole consultation. */
+  changeTreatmentStatus(command: ChangeTreatmentStatusCommand): Promise<ClinicalConsultation> {
+    const url = this.url(command.consultationId, `treatments/${command.treatmentId}/${command.action}`);
+    return this.read(this.http.put<ClinicalConsultationResponse>(url, { reason: command.reason }), {
+      notFound: ClinicalAttentionErrorCode.ConsultationNotFound,
+      conflict: ClinicalAttentionErrorCode.TreatmentNotActive,
+      forbidden: ClinicalAttentionErrorCode.TreatmentNotAllowed,
     });
   }
 

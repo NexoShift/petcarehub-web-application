@@ -94,6 +94,8 @@ export function toTreatment(response: TreatmentResponse): Treatment {
     response.status as TreatmentStatus,
     response.prescribedByVeterinarianId,
     new Date(response.createdAt),
+    response.statusReason ?? null,
+    response.statusChangedAt ? new Date(response.statusChangedAt) : null,
   );
 }
 
@@ -139,6 +141,7 @@ export function toClinicalConsultation(
 export interface ErrorContext {
   notFound?: ClinicalAttentionErrorCode;
   conflict?: ClinicalAttentionErrorCode;
+  forbidden?: ClinicalAttentionErrorCode;
 }
 
 /** The API answers 409 when a consultation is opened for an archived pet (API 2.1.0). */
@@ -160,7 +163,7 @@ export function toClinicalAttentionError(
     case 401:
       return new ClinicalAttentionError(ClinicalAttentionErrorCode.SessionExpired);
     case 403:
-      return new ClinicalAttentionError(ClinicalAttentionErrorCode.NotAllowed);
+      return new ClinicalAttentionError(context.forbidden ?? ClinicalAttentionErrorCode.NotAllowed);
     case 404:
       return new ClinicalAttentionError(
         context.notFound ?? ClinicalAttentionErrorCode.ConsultationNotFound,

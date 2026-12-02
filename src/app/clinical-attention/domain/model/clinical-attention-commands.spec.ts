@@ -1,3 +1,4 @@
+import { ChangeTreatmentStatusCommand } from './change-treatment-status.command';
 import { BodySystem } from '../enums/body-system.enum';
 import { DiagnosisType } from '../enums/diagnosis-type.enum';
 import { FindingSeverity } from '../enums/finding-severity.enum';
@@ -268,5 +269,17 @@ describe('CancelClinicalConsultationCommand', () => {
     expect(codeOf(() => new CancelClinicalConsultationCommand(10, reason))).toBe(
       ClinicalAttentionErrorCode.InvalidCancellation,
     );
+  });
+});
+
+describe('ChangeTreatmentStatusCommand', () => {
+  it('asks for the reason only when suspending', () => {
+    expect(() => new ChangeTreatmentStatusCommand(1, { treatmentId: 2, action: 'suspend', reason: '  ' })).toThrowError(
+      ClinicalAttentionErrorCode.InvalidRequest,
+    );
+    const complete = new ChangeTreatmentStatusCommand(1, { treatmentId: 2, action: 'complete', reason: ' ' });
+    expect(complete.reason).toBeNull();
+    const suspend = new ChangeTreatmentStatusCommand(1, { treatmentId: 2, action: 'suspend', reason: ' Vómitos ' });
+    expect(suspend.reason).toBe('Vómitos');
   });
 });

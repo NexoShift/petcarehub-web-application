@@ -220,8 +220,10 @@
           <app-treatment-plan-panel
             [consultation]="consultation"
             [saving]="store.isSaving()"
+            [canChangeStatus]="true"
             (treatmentSubmitted)="registerTreatment(consultation, $event)"
             (prescriptionSubmitted)="registerPrescription(consultation, $event)"
+            (treatmentStatusChanged)="changeTreatmentStatus(consultation, $event)"
           />
           <app-completion-panel
             [consultation]="consultation"
@@ -303,7 +305,13 @@
       </div>
       <app-diagnosis-panel [consultation]="consultation" />
       @if (consultation.hasTreatmentPlan) {
-        <app-treatment-plan-panel [consultation]="consultation" [editable]="false" />
+        <app-treatment-plan-panel
+          [consultation]="consultation"
+          [editable]="false"
+          [saving]="store.isSaving()"
+          [canChangeStatus]="true"
+          (treatmentStatusChanged)="changeTreatmentStatus(consultation, $event)"
+        />
       }
       <app-consultation-imaging
         [petId]="consultation.petId"

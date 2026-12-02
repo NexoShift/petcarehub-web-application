@@ -19,6 +19,7 @@ export const CLINICAL_FIELD_LIMITS = {
   cancellationReason: 500,
   treatmentDescription: 500,
   treatmentInstruction: 500,
+  treatmentStatusReason: 500,
   prescriptionInstruction: 500,
   maxMedications: 15,
   medicationName: 100,

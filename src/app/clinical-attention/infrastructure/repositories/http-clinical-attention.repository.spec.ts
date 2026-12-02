@@ -16,6 +16,7 @@ import { ReevaluateDiagnosisCommand } from '../../domain/model/reevaluate-diagno
 import { RegisterAnamnesisCommand } from '../../domain/model/register-anamnesis.command';
 import { RegisterDiagnosisCommand } from '../../domain/model/register-diagnosis.command';
 import { RegisterPhysiologicalAssessmentCommand } from '../../domain/model/register-physiological-assessment.command';
+import { ChangeTreatmentStatusCommand } from '../../domain/model/change-treatment-status.command';
 import { consultationResponse } from '../../testing/clinical-attention.fixtures';
 import { HttpClinicalAttentionRepository } from './http-clinical-attention.repository';
 
@@ -200,6 +201,44 @@ describe('HttpClinicalAttentionRepository', () => {
       consultationResponse({ status: 'CANCELLED', cancellationReason: 'El tutor se fue' }),
     );
     expect((await cancelled).cancellationReason).toBe('El tutor se fue');
+  });
+
+  it('completes or suspends a treatment with PUT and reads the status reason', async () => {
+    const treatment = {
+      id: 4, description: 'Dieta blanda', instruction: 'Tres veces al día', startDate: '2026-12-01',
+      endDate: null, status: 'SUSPENDED', prescribedByVeterinarianId: 2, createdAt: '2026-12-01T10:00:00Z',
+      statusReason: 'Reacción alérgica', statusChangedAt: '2026-12-02T10:00:00Z', statusChangedByVeterinarianId: 3,
+    };
+    const result = repository.changeTreatmentStatus(
+      new ChangeTreatmentStatusCommand(9, { treatmentId: 4, action: 'suspend', reason: ' Reacción alérgica ' }),
+    );
+
+    const request = http.expectOne(`${consultationsUrl}/9/treatments/4/suspend`);
+    expect(request.request.method).toBe('PUT');
+    expect(request.request.body).toEqual({ reason: 'Reacción alérgica' });
+    request.flush(consultationResponse({ id: 9, treatments: [treatment] }));
+
+    const saved = (await result).treatments[0];
+    expect(saved.isActive).toBe(false);
+    expect(saved.statusReason).toBe('Reacción alérgica');
+    expect(saved.statusChangedAt?.toISOString()).toBe('2026-12-02T10:00:00.000Z');
+  });
+
+  it('explains a 409 and a 403 when changing a treatment', async () => {
+    const command = new ChangeTreatmentStatusCommand(9, { treatmentId: 4, action: 'complete' });
+    const conflict = failWith(repository.changeTreatmentStatus(command));
+    http.expectOne(`${consultationsUrl}/9/treatments/4/complete`).flush(
+      { status: 409, error: 'Conflict', message: 'Not active', path: '', timestamp: '', details: [] },
+      { status: 409, statusText: 'Conflict' },
+    );
+    expect((await conflict).code).toBe(ClinicalAttentionErrorCode.TreatmentNotActive);
+
+    const forbidden = failWith(repository.changeTreatmentStatus(command));
+    http.expectOne(`${consultationsUrl}/9/treatments/4/complete`).flush(
+      { status: 403, error: 'Forbidden', message: 'Other clinic', path: '', timestamp: '', details: [] },
+      { status: 403, statusText: 'Forbidden' },
+    );
+    expect((await forbidden).code).toBe(ClinicalAttentionErrorCode.TreatmentNotAllowed);
   });
 
   describe('errors', () => {
