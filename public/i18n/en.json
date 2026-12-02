@@ -245,6 +245,14 @@
         "allergyDetail": "Tell your vet before any medication.",
         "allergyBadge": "Severe allergy",
         "others": "{{count}} more alert(s) in the medical record"
+      },
+      "vaccines": {
+        "title": "Upcoming vaccines",
+        "history": "See history",
+        "overdue": "Overdue {{count}} d",
+        "today": "Due today",
+        "inDays": "In {{count}} d",
+        "none": "No boosters in the next 30 days."
       }
     },
     "vet": {
@@ -314,7 +322,15 @@
         "newConsultation": "New consultation"
       },
       "noPatientsYet": "No patients registered in the clinic yet.",
-      "openAssistant": "Open assistant"
+      "openAssistant": "Open assistant",
+      "vaccines": {
+        "title": "Vaccine boosters",
+        "more": "+{{count}} more",
+        "overdue": "Overdue {{count}} d",
+        "today": "Due today",
+        "inDays": "In {{count}} d",
+        "none": "No patient has boosters in the next 30 days."
+      }
     }
   },
   "enums": {

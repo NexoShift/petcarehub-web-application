@@ -6,10 +6,12 @@ import { HistoryEntry } from '../../domain/model/history-entry.entity';
 import { MedicalHistory } from '../../domain/model/medical-history.entity';
 import { MedicalHistoryError, MedicalHistoryErrorCode } from '../../domain/model/medical-history-error';
 import { Vaccination } from '../../domain/model/vaccination.entity';
+import { UpcomingVaccination } from '../../domain/model/upcoming-vaccination';
 import {
   AllergyResponse,
   HistoryEntryResponse,
   MedicalHistoryResponse,
+  UpcomingVaccinationResponse,
   VaccinationResponse,
 } from './medical-history-responses';
 
@@ -36,6 +38,20 @@ export function toVaccination(r: VaccinationResponse): Vaccination {
     r.notes ?? null,
     r.veterinarianId ?? null,
     r.clinicId ?? null,
+  );
+}
+
+export function toUpcomingVaccination(r: UpcomingVaccinationResponse): UpcomingVaccination {
+  return new UpcomingVaccination(
+    r.petId,
+    r.vaccinationId,
+    r.vaccineName,
+    r.doseNumber ?? null,
+    r.appliedOn,
+    r.nextDoseOn,
+    r.clinicId ?? null,
+    r.overdue,
+    r.daysUntilDue,
   );
 }
 

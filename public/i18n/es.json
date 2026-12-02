@@ -245,6 +245,14 @@
         "allergyDetail": "Avisa a tu veterinario antes de cualquier medicamento.",
         "allergyBadge": "Alergia severa",
         "others": "{{count}} alerta(s) más en su historia clínica"
+      },
+      "vaccines": {
+        "title": "Próximas vacunas",
+        "history": "Ver historia",
+        "overdue": "Vencida hace {{count}} d",
+        "today": "Toca hoy",
+        "inDays": "En {{count}} d",
+        "none": "No hay refuerzos en los próximos 30 días."
       }
     },
     "vet": {
@@ -314,7 +322,15 @@
         "newConsultation": "Nueva consulta"
       },
       "noPatientsYet": "Todavía no hay pacientes registrados en la clínica.",
-      "openAssistant": "Abrir asistente"
+      "openAssistant": "Abrir asistente",
+      "vaccines": {
+        "title": "Refuerzos de vacunas",
+        "more": "+{{count}} más",
+        "overdue": "Vencida hace {{count}} d",
+        "today": "Toca hoy",
+        "inDays": "En {{count}} d",
+        "none": "Ningún paciente tiene refuerzos en los próximos 30 días."
+      }
     }
   },
   "enums": {

@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { firstValueFrom, Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
@@ -7,9 +7,14 @@ import { MedicalHistory } from '../../domain/model/medical-history.entity';
 import { MedicalHistoryErrorCode } from '../../domain/model/medical-history-error';
 import { RecordAllergyCommand } from '../../domain/model/record-allergy.command';
 import { RecordVaccinationCommand } from '../../domain/model/record-vaccination.command';
+import { UpcomingVaccination } from '../../domain/model/upcoming-vaccination';
 import { MedicalHistoryRepository } from '../../domain/repositories/medical-history.repository';
-import { toMedicalHistory, toMedicalHistoryError } from '../acl/medical-history-assemblers';
-import { MedicalHistoryResponse } from '../acl/medical-history-responses';
+import {
+  toMedicalHistory,
+  toMedicalHistoryError,
+  toUpcomingVaccination,
+} from '../acl/medical-history-assemblers';
+import { MedicalHistoryResponse, UpcomingVaccinationResponse } from '../acl/medical-history-responses';
 
 export class HttpMedicalHistoryRepository implements MedicalHistoryRepository {
   private readonly http = inject(HttpClient);
@@ -52,6 +57,20 @@ export class HttpMedicalHistoryRepository implements MedicalHistoryRepository {
     return toMedicalHistory(response);
   }
 
+  async findUpcomingByPetId(petId: number, days: number): Promise<UpcomingVaccination[]> {
+    return this.upcoming(`${this.url(petId)}/upcoming-vaccinations`, days);
+  }
+
+  async findUpcomingByClinicId(clinicId: number, days: number): Promise<UpcomingVaccination[]> {
+    return this.upcoming(`${environment.apiBaseUrl}/clinics/${clinicId}/upcoming-vaccinations`, days);
+  }
+
+  private async upcoming(url: string, days: number): Promise<UpcomingVaccination[]> {
+    const params = new HttpParams().set('days', clampDays(days));
+    const response = await this.send(this.http.get<UpcomingVaccinationResponse[]>(url, { params }));
+    return response.map(toUpcomingVaccination);
+  }
+
   private async send<T>(request: Observable<T>, badRequestCode?: MedicalHistoryErrorCode): Promise<T> {
     try {
       return await firstValueFrom(request);
@@ -59,4 +78,9 @@ export class HttpMedicalHistoryRepository implements MedicalHistoryRepository {
       throw toMedicalHistoryError((error as ApiError).status ?? 0, badRequestCode);
     }
   }
+}
+
+/** The API accepts 1 to 365 days. */
+function clampDays(days: number): number {
+  return Math.min(365, Math.max(1, Math.round(days)));
 }
