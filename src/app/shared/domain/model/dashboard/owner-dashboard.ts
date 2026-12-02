@@ -41,6 +41,16 @@ export interface ClinicalAlert {
   others: number; // otras alertas además de esta
 }
 
+/** Refuerzo de vacuna próximo o vencido (API 2.2.0, solo la última dosis de cada vacuna). */
+export interface VaccineReminder {
+  petId: number;
+  pet: string;
+  vaccine: string;
+  dueOn: string; // yyyy-MM-dd
+  overdue: boolean;
+  daysUntilDue: number; // negativo si está vencida
+}
+
 /** Un medicamento de la última receta de la consulta (Clinical Attention). */
 export interface TreatmentMedication {
   name: string;
@@ -129,6 +139,7 @@ export interface OwnerDashboard {
   ownerFirstName: string;
   pets: PetSummary[];
   alert: ClinicalAlert | null; // null si no hay nada urgente
+  vaccines: VaccineReminder[]; // próximos 30 días y vencidas, la más urgente primero
   treatment: ActiveTreatment | null; // null si ninguna mascota tiene un tratamiento vigente
   events: UpcomingEvent[];
   results: ReadyResult[];

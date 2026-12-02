@@ -112,3 +112,6 @@
   .tabs button { flex: 1; justify-content: center; }
   .patient-actions .btn { flex: 1; justify-content: center; }
 }
+
+/* Recordatorios de refuerzos de la clínica (API 2.2.0) */
+.card-header .more { color: var(--color-text-muted); font-size: 12px; }

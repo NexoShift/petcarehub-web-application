@@ -4,7 +4,8 @@ import { Allergy } from '../../medical-history/domain/model/allergy.entity';
 import { MedicalHistory } from '../../medical-history/domain/model/medical-history.entity';
 import { Vaccination } from '../../medical-history/domain/model/vaccination.entity';
 import { Pet } from '../../profiles/domain/model/pet.entity';
-import { pickClinicalAlert } from './dashboard.api';
+import { UpcomingVaccination } from '../../medical-history/domain/model/upcoming-vaccination';
+import { pickClinicalAlert, toVaccineReminders } from './dashboard.api';
 
 const pet = (id: number, name: string) => new Pet(id, 1, `PET-${id}`, name, 'DOG', null, null, null, null);
 const allergy = (allergen: string, severity: AllergySeverity) =>
@@ -36,5 +37,30 @@ describe('pickClinicalAlert', () => {
     expect(alert.subject).toBe('Penicilina');
     expect(alert.detail).toBe('Urticaria');
     expect(alert.others).toBe(0);
+  });
+
+  it('trusts the API reminders: a dose already boosted is not overdue', () => {
+    // La historia tiene la dosis 1 con refuerzo vencido, pero la dosis 2 ya se aplicó
+    const history = new MedicalHistory(1, [], [vaccine('Rabia', '2026-10-01')], []);
+    expect(pickClinicalAlert([{ pet: pet(1, 'Rocky'), history, upcoming: [] }], today)).toBeNull();
+
+    const overdue = new UpcomingVaccination(1, 4, 'Rabia', 2, '2025-11-01', '2026-11-01', 3, true, -25);
+    const alert = pickClinicalAlert([{ pet: pet(1, 'Rocky'), history, upcoming: [overdue] }], today)!;
+    expect(alert.subject).toBe('Rabia');
+    expect(alert.dueOn).toBe('2026-11-01');
+  });
+});
+
+describe('toVaccineReminders', () => {
+  it('joins the boosters of every pet, most urgent first', () => {
+    const reminders = toVaccineReminders([
+      { pet: pet(1, 'Rocky'), upcoming: [new UpcomingVaccination(1, 4, 'Rabia', 2, '2025-12-01', '2026-12-20', 3, false, 18)] },
+      { pet: pet(2, 'Luna'), upcoming: [new UpcomingVaccination(2, 5, 'Triple felina', 1, '2025-11-01', '2026-11-30', 3, true, -2)] },
+      { pet: pet(3, 'Toby'), upcoming: null },
+    ]);
+    expect(reminders.map((r) => [r.pet, r.vaccine, r.overdue])).toEqual([
+      ['Luna', 'Triple felina', true],
+      ['Rocky', 'Rabia', false],
+    ]);
   });
 });

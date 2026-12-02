@@ -65,6 +65,16 @@ export interface OngoingConsultation {
   patient: string;
 }
 
+/** Refuerzo de una vacuna aplicada en la clínica (API 2.2.0). */
+export interface ClinicVaccineReminder {
+  petId: number;
+  patient: string;
+  vaccine: string;
+  dueOn: string; // yyyy-MM-dd
+  overdue: boolean;
+  daysUntilDue: number;
+}
+
 export interface VetDashboard {
   vetLastName: string;
   clinic: string;
@@ -76,4 +86,6 @@ export interface VetDashboard {
   exams: PendingExam[];
   recent: RecentConsultation[];
   ongoing: OngoingConsultation | null;
+  vaccines: ClinicVaccineReminder[]; // recordatorios de refuerzos de la clínica (máx. 5)
+  vaccinesTotal: number;
 }
