@@ -91,6 +91,13 @@
         {{ ('profiles.clinicPatients.' + message) | translate }}
       </div>
     }
+    @if (dischargedName(); as name) {
+      <div id="discharge-success" class="registration-success" role="status">
+        <app-icon name="check-circle" [size]="19" />
+
+        {{ 'profiles.clinicPatients.discharged' | translate: { name: name } }}
+      </div>
+    }
     <!-- Clinic information -->
     <mat-card class="clinic-card">
 
@@ -470,6 +477,57 @@
                 </div>
 
               </div>
+
+              @if (isClinicAdmin()) {
+                @if (dischargeTarget() === pet.id) {
+                  <form class="discharge-form" [id]="'discharge-form-' + pet.id"
+                        (submit)="$event.preventDefault(); confirmDischarge(pet)">
+                    <p class="discharge-warning">
+                      <app-icon name="alert" [size]="17" />
+                      {{ 'profiles.clinicPatients.dischargeWarning' | translate: { name: pet.name } }}
+                    </p>
+
+                    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="discharge-reason">
+                      <mat-label>{{ 'profiles.clinicPatients.dischargeReason' | translate }}</mat-label>
+                      <textarea matInput rows="2" [id]="'discharge-reason-' + pet.id"
+                                [maxLength]="dischargeReasonMax"
+                                [ngModel]="dischargeReason()" (ngModelChange)="dischargeReason.set($event)"
+                                [ngModelOptions]="{ standalone: true }"
+                                [disabled]="patientsStore.discharging() !== null"></textarea>
+                    </mat-form-field>
+
+                    @if (dischargeError(); as errorKey) {
+                      <div class="registration-error" role="alert" [id]="'discharge-error-' + pet.id">
+                        <app-icon name="alert" [size]="17" />
+                        {{ ('profiles.clinicPatients.' + errorKey) | translate }}
+                      </div>
+                    }
+
+                    <div class="discharge-actions">
+                      <button mat-stroked-button type="button" (click)="cancelDischarge()"
+                              [disabled]="patientsStore.discharging() !== null">
+                        {{ 'profiles.clinicPatients.cancel' | translate }}
+                      </button>
+                      <button mat-flat-button type="submit" class="discharge-confirm"
+                              [id]="'discharge-confirm-' + pet.id"
+                              [disabled]="patientsStore.discharging() !== null">
+                        @if (patientsStore.discharging() === pet.id) {
+                          {{ 'profiles.clinicPatients.discharging' | translate }}
+                        } @else {
+                          {{ 'profiles.clinicPatients.confirmDischarge' | translate }}
+                        }
+                      </button>
+                    </div>
+                  </form>
+                } @else {
+                  <button mat-stroked-button type="button" class="discharge-button"
+                          [id]="'discharge-' + pet.id" (click)="startDischarge(pet)"
+                          [disabled]="patientsStore.discharging() !== null">
+                    <app-icon name="logout" [size]="16" />
+                    {{ 'profiles.clinicPatients.discharge' | translate }}
+                  </button>
+                }
+              }
 
             </article>
 

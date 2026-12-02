@@ -14,7 +14,8 @@ import { TranslatePipe } from '@ngx-translate/core';
 
 import { IamStore } from '../../../../iam/application/iam.store';
 import { ClinicStore } from '../../../application/clinic.store';
-import { ClinicPatientStore } from '../../../application/clinic-patient.store';
+import { ClinicPatientStore, DISCHARGE_REASON_MAX } from '../../../application/clinic-patient.store';
+import type { Pet } from '../../../domain/model/pet.entity';
 
 
 import { HttpErrorResponse } from '@angular/common/http';
@@ -96,6 +97,28 @@ export class ClinicPatients {
    * Success message translation key.
    */
   protected readonly registrationSuccess = signal<string | null>(null);
+
+  /**
+   * Patient whose discharge is being confirmed in its card.
+   */
+  protected readonly dischargeTarget = signal<number | null>(null);
+
+  /**
+   * Optional discharge reason typed by the administrator.
+   */
+  protected readonly dischargeReason = signal('');
+
+  /**
+   * Translation key of the discharge error shown in the card.
+   */
+  protected readonly dischargeError = signal<string | null>(null);
+
+  /**
+   * Name of the last discharged pet, for the success notice.
+   */
+  protected readonly dischargedName = signal<string | null>(null);
+
+  protected readonly dischargeReasonMax = DISCHARGE_REASON_MAX;
 
   /**
    * Prevents registration when the pet is already listed.
@@ -222,6 +245,66 @@ export class ClinicPatients {
   }
 
   /**
+   * Opens the discharge confirmation inside the patient card.
+   */
+  protected startDischarge(pet: Pet): void {
+    if (!this.isClinicAdmin() || this.patientsStore.discharging() !== null) {
+      return;
+    }
+    this.dischargeTarget.set(pet.id);
+    this.dischargeReason.set('');
+    this.dischargeError.set(null);
+    this.dischargedName.set(null);
+  }
+
+  protected cancelDischarge(): void {
+    if (this.patientsStore.discharging() !== null) {
+      return;
+    }
+    this.dischargeTarget.set(null);
+    this.dischargeError.set(null);
+  }
+
+  /**
+   * Discharges the patient: the clinic stops seeing it until it is registered again.
+   */
+  protected confirmDischarge(pet: Pet): void {
+    const clinic = this.clinic();
+
+    if (!clinic || !this.isClinicAdmin() || this.patientsStore.discharging() !== null) {
+      return;
+    }
+
+    this.dischargeError.set(null);
+    this.registrationSuccess.set(null);
+
+    this.patientsStore.discharge(clinic.id, pet.id, this.dischargeReason()).subscribe({
+      next: () => {
+        this.dischargeTarget.set(null);
+        this.dischargedName.set(pet.name);
+      },
+      error: (error: HttpErrorResponse) => {
+        switch (error.status) {
+          case 409:
+            this.dischargeError.set('dischargeOpenConsultation');
+            break;
+          case 404:
+            this.dischargeError.set('dischargeNotPatient');
+            break;
+          case 403:
+            this.dischargeError.set('dischargeNotAllowed');
+            break;
+          case 400:
+            this.dischargeError.set('dischargeReasonTooLong');
+            break;
+          default:
+            this.dischargeError.set('dischargeError');
+        }
+      },
+    });
+  }
+
+  /**
    * Opens the patient registration panel.
    */
   protected openRegistration(): void {
@@ -325,6 +408,7 @@ export class ClinicPatients {
 
     this.registrationError.set(null);
     this.registrationSuccess.set(null);
+    this.dischargedName.set(null);
 
     this.patientsStore.register(command).subscribe({
       next: () => {
