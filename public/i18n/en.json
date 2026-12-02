@@ -1742,7 +1742,8 @@
       "noExams": "No exams were requested in this consultation.",
       "seeExams": "See results and files",
       "treatmentPlan": "Treatment and prescription",
-      "explainWithAi": "Explain with AI"
+      "explainWithAi": "Explain with AI",
+      "backToHistory": "Back to the medical history"
     },
     "treatmentStatus": {
       "ACTIVE": "Active",
