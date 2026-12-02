@@ -51,6 +51,20 @@ export class ClinicPatientsApiEndpoint {
   }
 
   /**
+   * Discharges a patient (API 2.2.0, clinic admin only). The clinic stops seeing the pet;
+   * registering it again with its code readmits it.
+   *
+   * @param clinicId - The clinic identifier.
+   * @param petId - The pet identifier.
+   * @param reason - Optional reason, up to 500 characters.
+   */
+  discharge(clinicId: number, petId: number, reason: string | null): Observable<ClinicPatient> {
+    return this.http
+      .put<ClinicPatientResource>(`${this.patientsUrl(clinicId)}/${petId}/discharge`, { reason })
+      .pipe(map((resource) => ClinicPatientAssembler.toEntityFromResource(resource)));
+  }
+
+  /**
    * Retrieves pets registered as patients of a clinic.
    *
    * @param clinicId - The clinic identifier.

@@ -6,4 +6,7 @@ export interface ClinicPatientResource {
   clinicId: number;
   petId: number;
   registeredAt: string;
+  /** API 2.2.0: set when the clinic discharged the patient. */
+  dischargedAt?: string | null;
+  dischargeReason?: string | null;
 }

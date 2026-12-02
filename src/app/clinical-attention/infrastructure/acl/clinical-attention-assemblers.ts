@@ -181,6 +181,9 @@ export function toClinicalAttentionError(
         : (context.conflict ?? ClinicalAttentionErrorCode.InvalidConsultationState);
       return new ClinicalAttentionError(code, details);
     }
+    case 422:
+      // API 2.2.0: the pet is not (or no longer) an active patient of the clinic.
+      return new ClinicalAttentionError(ClinicalAttentionErrorCode.PetNotPatient);
     default:
       return new ClinicalAttentionError(ClinicalAttentionErrorCode.Unexpected);
   }

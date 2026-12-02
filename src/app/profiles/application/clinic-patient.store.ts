@@ -11,6 +11,9 @@ import { ProfileApi } from '../infrastructure/profile-api';
 import type { CreateClinicPatientCommand } from '../domain/model/create-clinic-patient.command';
 import type { CreateClinicPatientRequest } from '../infrastructure/create-clinic-patient.request';
 
+/** Longest discharge reason the API accepts. */
+export const DISCHARGE_REASON_MAX = 500;
+
 /**
  * Manages clinic patient registrations and queries.
  *
@@ -32,6 +35,7 @@ export class ClinicPatientStore {
   private readonly loadingPatientsSignal = signal(false);
   private readonly loadingClinicsSignal = signal(false);
   private readonly registeringSignal = signal(false);
+  private readonly dischargingSignal = signal<number | null>(null);
 
   private readonly errorSignal = signal<string | null>(null);
 
@@ -43,6 +47,8 @@ export class ClinicPatientStore {
   readonly loadingPatients = this.loadingPatientsSignal.asReadonly();
   readonly loadingClinics = this.loadingClinicsSignal.asReadonly();
   readonly registering = this.registeringSignal.asReadonly();
+  /** Id of the pet being discharged, or null. */
+  readonly discharging = this.dischargingSignal.asReadonly();
 
   readonly error = this.errorSignal.asReadonly();
 
@@ -160,6 +166,25 @@ export class ClinicPatientStore {
   }
 
   /**
+   * Discharges a patient and removes it from the loaded directory.
+   *
+   * @remarks
+   * The API answers 409 while the pet has an open consultation in the clinic,
+   * 404 if it is no longer an active patient and 403 for anyone but the clinic admin.
+   */
+  discharge(clinicId: number, petId: number, reason: string | null): Observable<ClinicPatient> {
+    const text = reason?.trim() ? reason.trim().slice(0, DISCHARGE_REASON_MAX) : null;
+    this.dischargingSignal.set(petId);
+
+    return this.profileApi.dischargeClinicPatient(clinicId, petId, text).pipe(
+      tap(() => {
+        this.patientsSignal.update((patients) => patients.filter((pet) => pet.id !== petId));
+      }),
+      finalize(() => this.dischargingSignal.set(null)),
+    );
+  }
+
+  /**
    * Clears the current error message.
    */
   clearError(): void {
@@ -177,6 +202,7 @@ export class ClinicPatientStore {
     this.loadingPatientsSignal.set(false);
     this.loadingClinicsSignal.set(false);
     this.registeringSignal.set(false);
+    this.dischargingSignal.set(null);
 
     this.errorSignal.set(null);
   }

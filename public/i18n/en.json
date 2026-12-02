@@ -1177,7 +1177,18 @@
       "petUnavailable": "The clinic or pet is no longer available.",
       "registerError": "Unable to register the pet as a clinic patient.",
       "petArchived": "The owner archived this pet. It cannot be registered as a patient.",
-      "archived": "Archived by the owner"
+      "archived": "Archived by the owner",
+      "discharge": "Discharge",
+      "dischargeWarning": "The clinic will stop seeing {{name}} and its history. You can register it again with its code when it comes back.",
+      "dischargeReason": "Reason (optional)",
+      "confirmDischarge": "Confirm discharge",
+      "discharging": "Discharging...",
+      "discharged": "{{name}} was discharged. It no longer shows in your patients.",
+      "dischargeOpenConsultation": "It has an open consultation in the clinic. Complete or cancel it before discharging.",
+      "dischargeNotPatient": "This pet is no longer a patient of the clinic. Refresh the list.",
+      "dischargeNotAllowed": "Only the clinic owner can discharge a patient.",
+      "dischargeReasonTooLong": "The reason allows up to 500 characters.",
+      "dischargeError": "The patient could not be discharged. Try again."
     },
     "consultingRooms": {
       "back": "Back to my clinic",
@@ -1441,7 +1452,8 @@
       "invalidPrescription": "The prescription needs 1 to 15 medications with name, dosage, frequency and duration.",
       "treatmentNotActive": "This treatment is no longer active or the consultation was cancelled. Reload the consultation.",
       "treatmentNotAllowed": "Only a veterinarian of the consultation clinic can change the treatment.",
-      "suspensionReasonRequired": "Write why the treatment is suspended."
+      "suspensionReasonRequired": "Write why the treatment is suspended.",
+      "petNotPatient": "The pet is no longer a patient of the clinic. Register it again with its code to see it."
     },
     "phases": {
       "nav": "Consultation phases",

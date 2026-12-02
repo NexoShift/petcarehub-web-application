@@ -11,5 +11,12 @@ export class ClinicPatient {
     public readonly clinicId: number,
     public readonly petId: number,
     public readonly registeredAt: string,
+    public readonly dischargedAt: string | null = null,
+    public readonly dischargeReason: string | null = null,
   ) {}
+
+  /** A discharged patient keeps the link, but the clinic no longer sees the pet. */
+  get isDischarged(): boolean {
+    return this.dischargedAt !== null;
+  }
 }

@@ -269,6 +269,15 @@ describe('HttpClinicalAttentionRepository', () => {
   });
 
   describe('errors', () => {
+    it('explains a 422 when the pet is no longer a patient of the clinic', async () => {
+      const result = failWith(repository.create(new CreateClinicalConsultationCommand(20, 3, null, 'Control')));
+      http.expectOne(consultationsUrl).flush(
+        { status: 422, error: 'Unprocessable Entity', message: 'Pet 20 is not a patient of clinic 3', path: '', timestamp: '', details: [] },
+        { status: 422, statusText: 'Unprocessable Entity' },
+      );
+      expect((await result).code).toBe(ClinicalAttentionErrorCode.PetNotPatient);
+    });
+
     it('reports the pending items when completing an incomplete consultation', async () => {
       const result = failWith(repository.complete(10));
 

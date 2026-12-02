@@ -710,7 +710,18 @@
       "petUnavailable": "La clínica o la mascota ya no está disponible.",
       "registerError": "No se pudo registrar la mascota como paciente.",
       "petArchived": "El dueño archivó esta mascota. No se puede registrar como paciente.",
-      "archived": "Archivada por el dueño"
+      "archived": "Archivada por el dueño",
+      "discharge": "Dar de alta",
+      "dischargeWarning": "La clínica dejará de ver a {{name}} y su historial. Puedes volver a registrarla con su código cuando regrese.",
+      "dischargeReason": "Motivo (opcional)",
+      "confirmDischarge": "Confirmar alta",
+      "discharging": "Dando de alta...",
+      "discharged": "{{name}} fue dado de alta. Ya no aparece en tus pacientes.",
+      "dischargeOpenConsultation": "Tiene una consulta abierta en la clínica. Complétala o cancélala antes de darle de alta.",
+      "dischargeNotPatient": "Esta mascota ya no es paciente de la clínica. Actualiza la lista.",
+      "dischargeNotAllowed": "Solo el titular de la clínica puede dar de alta a un paciente.",
+      "dischargeReasonTooLong": "El motivo admite hasta 500 caracteres.",
+      "dischargeError": "No se pudo dar de alta. Inténtalo de nuevo."
     },
     "consultingRooms": {
       "back": "Volver a mi clínica",
@@ -1441,7 +1452,8 @@
       "invalidPrescription": "La receta necesita de 1 a 15 medicamentos con nombre, dosis, frecuencia y duración.",
       "treatmentNotActive": "Este tratamiento ya no está activo o la consulta fue cancelada. Recarga la consulta.",
       "treatmentNotAllowed": "Solo un veterinario de la clínica de la consulta puede cambiar el tratamiento.",
-      "suspensionReasonRequired": "Escribe por qué se suspende el tratamiento."
+      "suspensionReasonRequired": "Escribe por qué se suspende el tratamiento.",
+      "petNotPatient": "La mascota ya no es paciente de la clínica. Regístrala de nuevo con su código para atenderla."
     },
     "phases": {
       "nav": "Fases de la consulta",

@@ -12,7 +12,14 @@ export class ClinicPatientAssembler {
    * @returns The clinic patient entity.
    */
   static toEntityFromResource(resource: ClinicPatientResource): ClinicPatient {
-    return new ClinicPatient(resource.id, resource.clinicId, resource.petId, resource.registeredAt);
+    return new ClinicPatient(
+      resource.id,
+      resource.clinicId,
+      resource.petId,
+      resource.registeredAt,
+      resource.dischargedAt ?? null,
+      resource.dischargeReason ?? null,
+    );
   }
 
   /**
