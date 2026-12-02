@@ -79,7 +79,10 @@ export class MedicalHistoryView implements OnInit {
     () => this.pets().find((p) => p.id === this.selectedPetId()) ?? null,
   );
 
-  protected readonly pendingDoses = computed(() => this.store.history()?.pendingDoses(this.today) ?? []);
+  /** Refuerzos pendientes por id de vacuna: solo cuenta la última dosis de cada vacuna. */
+  protected readonly upcomingById = computed(
+    () => new Map(this.store.upcoming().map((u) => [u.vaccinationId, u] as const)),
+  );
 
   /** Línea de tiempo agrupada por año para leerla de un vistazo. */
   protected readonly timeline = computed(() => {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { MedicalHistoryErrorCode } from '../../domain/model/medical-history-error';
-import { toMedicalHistory, toMedicalHistoryError } from './medical-history-assemblers';
+import { toMedicalHistory, toMedicalHistoryError, toUpcomingVaccination } from './medical-history-assemblers';
 
 describe('medical history assemblers', () => {
   it('maps the backend resource', () => {
@@ -16,6 +16,16 @@ describe('medical history assemblers', () => {
     expect(history.vaccinations[0].nextDoseOn).toBe('2027-11-01');
     expect(history.entries[0].isExamResult).toBe(true);
     expect(history.entries[0].occurredAt.toISOString()).toBe('2026-11-25T14:33:50.000Z');
+  });
+
+  it('maps an upcoming booster', () => {
+    const upcoming = toUpcomingVaccination({
+      petId: 22, vaccinationId: 2, vaccineName: 'Antirrábica', doseNumber: null, appliedOn: '2025-11-01',
+      nextDoseOn: '2026-12-02', clinicId: 1, overdue: false, daysUntilDue: 0,
+    });
+    expect(upcoming.isDueToday).toBe(true);
+    expect(upcoming.daysOverdue).toBe(0);
+    expect(upcoming.doseNumber).toBeNull();
   });
 
   it('accepts null lists', () => {

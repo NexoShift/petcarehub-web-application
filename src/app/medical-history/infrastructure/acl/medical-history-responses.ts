@@ -21,6 +21,19 @@ export interface VaccinationResponse {
   clinicId: number | null;
 }
 
+/** GET /pets/{id}/medical-history/upcoming-vaccinations and /clinics/{id}/upcoming-vaccinations. */
+export interface UpcomingVaccinationResponse {
+  petId: number;
+  vaccinationId: number;
+  vaccineName: string;
+  doseNumber: number | null;
+  appliedOn: string;
+  nextDoseOn: string;
+  clinicId: number | null;
+  overdue: boolean;
+  daysUntilDue: number;
+}
+
 export interface HistoryEntryResponse {
   id: number;
   type: string;

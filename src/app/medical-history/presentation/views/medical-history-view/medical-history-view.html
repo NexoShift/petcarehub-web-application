@@ -105,12 +105,12 @@
             <div class="stat"><strong id="stat-events">{{ history.entries.length }}</strong><span>{{ 'medicalHistory.stats.events' | translate }}</span></div>
           </div>
 
-          @if (pendingDoses().length) {
+          @if (store.upcoming().length) {
             <ul id="pending-doses" class="doses">
-              @for (v of pendingDoses(); track v.id) {
-                <li [class.overdue]="v.isOverdueOn(today)">
-                  <app-icon [name]="v.isOverdueOn(today) ? 'alert' : 'calendar'" [size]="16" />
-                  {{ (v.isOverdueOn(today) ? 'medicalHistory.vaccinations.overdue' : 'medicalHistory.vaccinations.dueSoon') | translate: { vaccine: v.vaccineName, date: (v.nextDoseOn | date: 'dd/MM/yyyy') } }}
+              @for (v of store.upcoming(); track v.vaccinationId) {
+                <li [class.overdue]="v.overdue" [id]="'pending-dose-' + v.vaccinationId">
+                  <app-icon [name]="v.overdue ? 'alert' : 'calendar'" [size]="16" />
+                  {{ (v.overdue ? 'medicalHistory.vaccinations.overdue' : 'medicalHistory.vaccinations.dueSoon') | translate: { vaccine: v.vaccineName, date: (v.nextDoseOn | date: 'dd/MM/yyyy') } }}
                 </li>
               }
             </ul>
@@ -195,7 +195,7 @@
                           <td>{{ v.appliedOn | date: 'dd/MM/yyyy' }}</td>
                           <td>
                             @if (v.nextDoseOn) {
-                              <span class="due" [class.overdue]="v.isOverdueOn(today)" [class.soon]="v.isDueSoonOn(today)">{{ v.nextDoseOn | date: 'dd/MM/yyyy' }}</span>
+                              <span class="due" [class.overdue]="upcomingById().get(v.id)?.overdue === true" [class.soon]="upcomingById().get(v.id)?.overdue === false">{{ v.nextDoseOn | date: 'dd/MM/yyyy' }}</span>
                             } @else { — }
                           </td>
                           <td class="who">
