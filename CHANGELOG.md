@@ -7,6 +7,26 @@ and this project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/
 
 ## [Unreleased]
 
+## [2.2.0] - 2026-12-02
+
+Clinic features of API 2.2.0. Nothing changes for screens that already worked with API 2.1.0.
+
+### Added
+- **Clinical Attention**
+  - A veterinarian of the clinic completes or suspends an active treatment, also after the consultation was completed. Suspending asks for the reason; the owner sees it with the treatment.
+  - Clinic agenda on the consultations page: waiting room first, then in progress, completed, cancelled or all, newest first.
+- **Profiles & Organization**: the clinic owner discharges a patient with an optional reason. The clinic stops seeing the pet until it is registered again with its code. A pet with an open consultation cannot be discharged.
+- **Medical History**
+  - Upcoming boosters come from the API: only the latest dose of each vaccine counts and overdue ones are marked in red. The owner home shows the next vaccines of all pets and the veterinarian home the boosters of the clinic.
+  - Allergies and vaccinations entered by mistake can be voided with a reason. The owner voids only the allergies they reported; a vaccination is voided by a veterinarian of the clinic that recorded it. "Show voided" lists them for audit.
+
+### Changed
+- **BREAKING**: this version needs API 2.2.0 or later.
+
+### Fixed
+- **Clinical Attention**: opening a consultation for a pet that is no longer a patient of the clinic (422) explains it instead of showing an unexpected error.
+- **Medical History**: a vaccine whose next dose was already applied is no longer shown as overdue.
+
 ## [2.1.0] - 2026-11-28
 
 Business fixes of API 2.1.0.
@@ -156,7 +176,8 @@ First stable release, delivered at the end of **Sprint 1**.
 ### Changed
 - Upgraded to Angular 22.2.5, Angular Material and CDK 22.2.7, Vitest 5 and jsdom 31.
 
-[Unreleased]: https://github.com/NexoShift/petcarehub-web-application/compare/v2.1.0...develop
+[Unreleased]: https://github.com/NexoShift/petcarehub-web-application/compare/v2.2.0...develop
+[2.2.0]: https://github.com/NexoShift/petcarehub-web-application/compare/v2.1.0...v2.2.0
 [2.1.0]: https://github.com/NexoShift/petcarehub-web-application/compare/v2.0.1...v2.1.0
 [2.0.1]: https://github.com/NexoShift/petcarehub-web-application/compare/v2.0.0...v2.0.1
 [2.0.0]: https://github.com/NexoShift/petcarehub-web-application/compare/v1.4.0...v2.0.0
