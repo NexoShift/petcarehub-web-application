@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, effect, inject, input, signal, untracked } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -19,8 +19,9 @@ interface Names {
 }
 
 /**
- * Dueño: detalle de una consulta de su mascota, solo lectura. Muestra lo que registró el
- * veterinario y los exámenes de la consulta (con resultados ya validados).
+ * Detalle de una consulta, solo lectura. Muestra lo que registró el veterinario y los exámenes
+ * de la consulta (con resultados ya validados). Lo usa el dueño y, con `vetView`, el veterinario
+ * que ve una consulta de otra clínica con el permiso del dueño (vuelve a la historia clínica).
  */
 @Component({
   selector: 'app-owner-consultation-detail',
@@ -31,6 +32,13 @@ interface Names {
 })
 export class OwnerConsultationDetail {
   readonly consultationId = input.required<string>();
+  /** Viene de los datos de la ruta del veterinario (`consultations/:id/summary`). */
+  readonly vetView = input(false);
+
+  protected readonly backLink = computed(() => (this.vetView() ? '/medical-history' : '/my-consultations'));
+  protected readonly backLabel = computed(() =>
+    this.vetView() ? 'clinicalAttention.owner.backToHistory' : 'clinicalAttention.owner.back',
+  );
 
   protected readonly store = inject(ClinicalAttentionStore);
   protected readonly exams = inject(ClinicalExamsStore);

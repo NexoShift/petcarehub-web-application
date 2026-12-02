@@ -1,7 +1,7 @@
 <section class="detail-page">
-  <a id="back-to-list" class="back-link" routerLink="/my-consultations"
+  <a id="back-to-list" class="back-link" [routerLink]="backLink()"
      [queryParams]="store.consultation() ? { petId: store.consultation()!.petId } : {}">
-    <app-icon name="arrow-right" [size]="14" class="flip" /> {{ 'clinicalAttention.owner.back' | translate }}
+    <app-icon name="arrow-right" [size]="14" class="flip" /> {{ backLabel() | translate }}
   </a>
 
   @if (store.error(); as error) {
@@ -28,7 +28,7 @@
           </div>
           <p class="pet-line"><strong>{{ names().pet ?? '—' }}</strong></p>
         </div>
-        @if (c.status !== 'CANCELLED' && c.status !== 'CREATED') {
+        @if (!vetView() && c.status !== 'CANCELLED' && c.status !== 'CREATED') {
           <a id="explain-with-ai" class="ai-link" routerLink="/ai-explain" [queryParams]="{ petId: c.petId, consultationId: c.id }">
             <app-icon name="sparkles" [size]="16" /> {{ 'clinicalAttention.owner.explainWithAi' | translate }}
           </a>

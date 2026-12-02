@@ -19,6 +19,16 @@ export const CLINICAL_ATTENTION_ROUTES: Routes = [
       ),
   },
   {
+    // Consulta de OTRA clínica que el vet ve con el permiso del dueño: solo lectura
+    path: ':consultationId/summary',
+    title: 'Consulta clínica',
+    data: { vetView: true },
+    loadComponent: () =>
+      import('./presentation/views/owner-consultation-detail/owner-consultation-detail').then(
+        (m) => m.OwnerConsultationDetail,
+      ),
+  },
+  {
     path: ':consultationId',
     title: 'Consulta clínica',
     loadComponent: () =>
