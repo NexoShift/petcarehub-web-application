@@ -1438,7 +1438,10 @@
       "sessionExpired": "Your session expired. Sign in again.",
       "unexpected": "An unexpected error occurred. Please try again.",
       "invalidTreatmentDates": "The end date cannot be before the start date.",
-      "invalidPrescription": "The prescription needs 1 to 15 medications with name, dosage, frequency and duration."
+      "invalidPrescription": "The prescription needs 1 to 15 medications with name, dosage, frequency and duration.",
+      "treatmentNotActive": "This treatment is no longer active or the consultation was cancelled. Reload the consultation.",
+      "treatmentNotAllowed": "Only a veterinarian of the consultation clinic can change the treatment.",
+      "suspensionReasonRequired": "Write why the treatment is suspended."
     },
     "phases": {
       "nav": "Consultation phases",
@@ -1734,7 +1737,20 @@
       "submit": "Register treatment",
       "registered": "Treatment registered",
       "range": "From {{start}} to {{end}}",
-      "from": "Since {{start}}"
+      "from": "Since {{start}}",
+      "complete": "Complete",
+      "suspend": "Suspend",
+      "completeReason": "Comment (optional)",
+      "suspendReason": "Reason for the suspension",
+      "confirmComplete": "Mark as finished",
+      "confirmSuspend": "Suspend treatment",
+      "cancelChange": "Cancel",
+      "completed": "Treatment finished",
+      "suspended": "Treatment suspended",
+      "changedOn": {
+        "COMPLETED": "Finished on {{date}}.",
+        "SUSPENDED": "Suspended on {{date}}."
+      }
     },
     "prescriptions": {
       "title": "Prescription",
