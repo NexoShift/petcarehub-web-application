@@ -10,7 +10,14 @@ export class Allergy {
     readonly notes: string | null,
     readonly reportedBy: AllergyReporter,
     readonly recordedAt: Date,
+    /** API 2.2.0: set when the allergy was voided (only listed with ?includeVoided=true). */
+    readonly voidedAt: Date | null = null,
+    readonly voidReason: string | null = null,
   ) {}
+
+  get isVoided(): boolean {
+    return this.voidedAt !== null;
+  }
 
   get isSevere(): boolean {
     return this.severity === AllergySeverity.Severe;

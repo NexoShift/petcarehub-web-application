@@ -10,7 +10,14 @@ export class Vaccination {
     readonly notes: string | null,
     readonly veterinarianId: number | null,
     readonly clinicId: number | null,
+    /** API 2.2.0: set when the vaccination was voided (only listed with ?includeVoided=true). */
+    readonly voidedAt: Date | null = null,
+    readonly voidReason: string | null = null,
   ) {}
+
+  get isVoided(): boolean {
+    return this.voidedAt !== null;
+  }
 
   /** The next dose date has already passed. */
   isOverdueOn(today: string): boolean {

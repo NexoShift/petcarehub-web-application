@@ -24,6 +24,8 @@ export function toAllergy(r: AllergyResponse): Allergy {
     r.notes ?? null,
     r.reportedBy as AllergyReporter,
     new Date(r.recordedAt),
+    r.voidedAt ? new Date(r.voidedAt) : null,
+    r.voidReason ?? null,
   );
 }
 
@@ -38,6 +40,8 @@ export function toVaccination(r: VaccinationResponse): Vaccination {
     r.notes ?? null,
     r.veterinarianId ?? null,
     r.clinicId ?? null,
+    r.voidedAt ? new Date(r.voidedAt) : null,
+    r.voidReason ?? null,
   );
 }
 
@@ -78,9 +82,17 @@ export function toMedicalHistory(r: MedicalHistoryResponse): MedicalHistory {
   );
 }
 
+/** Codes that change by operation; the rest are the same everywhere. */
+export interface MedicalHistoryErrorContext {
+  forbidden?: MedicalHistoryErrorCode;
+  notFound?: MedicalHistoryErrorCode;
+  conflict?: MedicalHistoryErrorCode;
+}
+
 export function toMedicalHistoryError(
   status: number,
   badRequestCode = MedicalHistoryErrorCode.Unexpected,
+  context: MedicalHistoryErrorContext = {},
 ): MedicalHistoryError {
   switch (status) {
     case 400:
@@ -88,9 +100,11 @@ export function toMedicalHistoryError(
     case 401:
       return new MedicalHistoryError(MedicalHistoryErrorCode.SessionExpired);
     case 403:
-      return new MedicalHistoryError(MedicalHistoryErrorCode.NotAllowed);
+      return new MedicalHistoryError(context.forbidden ?? MedicalHistoryErrorCode.NotAllowed);
     case 404:
-      return new MedicalHistoryError(MedicalHistoryErrorCode.PetNotFound);
+      return new MedicalHistoryError(context.notFound ?? MedicalHistoryErrorCode.PetNotFound);
+    case 409:
+      return new MedicalHistoryError(context.conflict ?? MedicalHistoryErrorCode.Unexpected);
     default:
       return new MedicalHistoryError(MedicalHistoryErrorCode.Unexpected);
   }

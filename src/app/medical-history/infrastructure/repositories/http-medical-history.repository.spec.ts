@@ -4,6 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { environment } from '../../../../environments/environment';
 import { errorInterceptor } from '../../../shared/infrastructure/error.interceptor';
 import { MedicalHistoryError, MedicalHistoryErrorCode } from '../../domain/model/medical-history-error';
+import { VoidMedicalRecordCommand } from '../../domain/model/void-medical-record.command';
 import { HttpMedicalHistoryRepository } from './http-medical-history.repository';
 
 describe('HttpMedicalHistoryRepository', () => {
@@ -54,5 +55,68 @@ describe('HttpMedicalHistoryRepository', () => {
     );
     const error = (await result) as MedicalHistoryError;
     expect(error.code).toBe(MedicalHistoryErrorCode.NotAllowed);
+  });
+
+  const empty = { petId: 20, allergies: [], vaccinations: [], entries: [] };
+
+  it('asks for the voided records only when told to', async () => {
+    const plain = repository.findByPetId(20);
+    const first = http.expectOne((r) => r.url === `${api}/pets/20/medical-history`);
+    expect(first.request.params.has('includeVoided')).toBe(false);
+    first.flush(empty);
+    await plain;
+
+    const audit = repository.findByPetId(20, true);
+    const second = http.expectOne((r) => r.url === `${api}/pets/20/medical-history`);
+    expect(second.request.params.get('includeVoided')).toBe('true');
+    second.flush({
+      ...empty,
+      allergies: [{ id: 7, allergen: 'Pollo', reaction: null, severity: 'MILD', notes: null, reportedBy: 'OWNER',
+        recordedAt: '2026-11-20T10:00:00Z', voidedAt: '2026-12-01T15:00:00Z', voidReason: 'Era otra mascota' }],
+    });
+    const history = await audit;
+    expect(history.allergies[0].isVoided).toBe(true);
+    expect(history.allergies[0].voidReason).toBe('Era otra mascota');
+    expect(history.activeAllergies).toEqual([]);
+  });
+
+  it('voids an allergy or a vaccination with PUT and the reason', async () => {
+    const allergy = repository.voidRecord(new VoidMedicalRecordCommand(20, 'allergy', 7, '  Duplicada '));
+    const request = http.expectOne(`${api}/pets/20/medical-history/allergies/7/void`);
+    expect(request.request.method).toBe('PUT');
+    expect(request.request.body).toEqual({ reason: 'Duplicada' });
+    request.flush(empty);
+    expect((await allergy).petId).toBe(20);
+
+    const vaccination = repository.voidRecord(new VoidMedicalRecordCommand(20, 'vaccination', 3, 'Lote equivocado'));
+    http.expectOne(`${api}/pets/20/medical-history/vaccinations/3/void`).flush(empty);
+    await vaccination;
+  });
+
+  it('explains a 409, a 403 and a 404 when voiding', async () => {
+    const command = new VoidMedicalRecordCommand(20, 'vaccination', 3, 'Error');
+    const url = `${api}/pets/20/medical-history/vaccinations/3/void`;
+    const cases: [number, MedicalHistoryErrorCode][] = [
+      [409, MedicalHistoryErrorCode.RecordAlreadyVoided],
+      [403, MedicalHistoryErrorCode.VoidNotAllowed],
+      [404, MedicalHistoryErrorCode.RecordNotFound],
+    ];
+    for (const [status, code] of cases) {
+      const result = repository.voidRecord(command).catch((error: unknown) => error);
+      http.expectOne(url).flush(
+        { status, error: 'Error', message: 'x', path: '', timestamp: '', details: [] },
+        { status, statusText: 'Error' },
+      );
+      expect(((await result) as MedicalHistoryError).code).toBe(code);
+    }
+  });
+
+  it('does not build a void without a reason', () => {
+    expect(() => new VoidMedicalRecordCommand(20, 'allergy', 7, '   ')).toThrowError(
+      MedicalHistoryErrorCode.VoidReasonRequired,
+    );
+    expect(() => new VoidMedicalRecordCommand(20, 'allergy', 7, 'x'.repeat(501))).toThrowError(
+      MedicalHistoryErrorCode.VoidReasonRequired,
+    );
   });
 });
