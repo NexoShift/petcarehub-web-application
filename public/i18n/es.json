@@ -1783,6 +1783,25 @@
       "noCurrent": "No hay tratamientos en curso.",
       "past": "Anteriores",
       "fromConsultation": "Consulta del {{date}}"
+    },
+    "agenda": {
+      "title": "Agenda de la clínica",
+      "refresh": "Actualizar la agenda",
+      "petNumber": "Mascota N.° {{id}}",
+      "filters": {
+        "CREATED": "Sala de espera",
+        "IN_PROGRESS": "En atención",
+        "COMPLETED": "Completadas",
+        "CANCELLED": "Canceladas",
+        "ALL": "Todas"
+      },
+      "empty": {
+        "CREATED": "No hay pacientes esperando.",
+        "IN_PROGRESS": "No hay consultas en atención.",
+        "COMPLETED": "Aún no hay consultas completadas.",
+        "CANCELLED": "No hay consultas canceladas.",
+        "ALL": "La clínica aún no tiene consultas."
+      }
     }
   },
   "notFound": {

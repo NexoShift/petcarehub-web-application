@@ -1783,6 +1783,25 @@
       "noCurrent": "No treatments in progress.",
       "past": "Earlier",
       "fromConsultation": "Consultation of {{date}}"
+    },
+    "agenda": {
+      "title": "Clinic agenda",
+      "refresh": "Refresh the agenda",
+      "petNumber": "Pet No. {{id}}",
+      "filters": {
+        "CREATED": "Waiting room",
+        "IN_PROGRESS": "In progress",
+        "COMPLETED": "Completed",
+        "CANCELLED": "Cancelled",
+        "ALL": "All"
+      },
+      "empty": {
+        "CREATED": "No patients are waiting.",
+        "IN_PROGRESS": "No consultations in progress.",
+        "COMPLETED": "No completed consultations yet.",
+        "CANCELLED": "No cancelled consultations.",
+        "ALL": "The clinic has no consultations yet."
+      }
     }
   },
   "notFound": {
