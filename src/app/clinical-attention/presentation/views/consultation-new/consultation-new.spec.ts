@@ -56,6 +56,7 @@ describe('ConsultationNew', () => {
   beforeEach(async () => {
     repository = {
       findByPetId: vi.fn(),
+      findByClinicId: vi.fn().mockResolvedValue([]),
       findById: vi.fn(),
       create: vi.fn(),
       start: vi.fn(),

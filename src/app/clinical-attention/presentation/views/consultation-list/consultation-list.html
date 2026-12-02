@@ -13,6 +13,61 @@
     </a>
   </header>
 
+  <!-- ===== Agenda de la clínica ===== -->
+  <section id="clinic-agenda" class="card agenda-card" [attr.aria-busy]="store.agendaLoading()">
+    <div class="card-title agenda-title">
+      <h2><app-icon name="calendar" [size]="18" /> {{ 'clinicalAttention.agenda.title' | translate }}</h2>
+      <button id="agenda-refresh" type="button" class="refresh" (click)="loadAgenda()"
+              [disabled]="store.agendaLoading()" [attr.aria-label]="'clinicalAttention.agenda.refresh' | translate">
+        <app-icon name="refresh" [size]="16" />
+      </button>
+    </div>
+
+    <div class="agenda-filters" role="tablist">
+      @for (filter of agendaFilters; track filterKey(filter)) {
+        <button type="button" role="tab" class="agenda-filter" [id]="'agenda-filter-' + filterKey(filter)"
+                [class.active]="agendaFilter() === filter" [attr.aria-selected]="agendaFilter() === filter"
+                (click)="filterAgenda(filter)">
+          {{ 'clinicalAttention.agenda.filters.' + filterKey(filter) | translate }}
+        </button>
+      }
+    </div>
+
+    @if (store.agendaError(); as error) {
+      <p id="agenda-error" class="error-message" role="alert">
+        <app-icon name="alert" [size]="16" /> {{ error | translate }}
+      </p>
+    } @else if (store.agendaLoading()) {
+      <div class="loading"><mat-spinner diameter="32" /></div>
+    } @else if (store.agenda().length === 0) {
+      <p id="agenda-empty" class="agenda-empty">
+        {{ 'clinicalAttention.agenda.empty.' + filterKey(agendaFilter()) | translate }}
+      </p>
+    } @else {
+      <ul id="agenda-list" class="consultations agenda-list">
+        @for (consultation of store.agenda(); track consultation.id) {
+          <li class="consultation" [id]="'agenda-row-' + consultation.id">
+            <span class="date">
+              <strong>{{ consultation.createdAt | date: 'HH:mm' }}</strong>
+              <small>{{ consultation.createdAt | date: 'dd MMM' }}</small>
+            </span>
+            <div class="consultation-text">
+              <strong>
+                {{ petName(consultation.petId) ?? ('clinicalAttention.agenda.petNumber' | translate: { id: consultation.petId }) }}
+              </strong>
+              <small>{{ consultation.reason }} · {{ 'clinicalAttention.list.number' | translate }} {{ consultation.id }}</small>
+            </div>
+            <app-consultation-status-chip [status]="consultation.status" />
+            <a [id]="'agenda-open-' + consultation.id" class="open-link"
+               [routerLink]="['/consultations', consultation.id]">
+              {{ 'clinicalAttention.list.open' | translate }} <app-icon name="arrow-right" [size]="14" />
+            </a>
+          </li>
+        }
+      </ul>
+    }
+  </section>
+
   <div class="layout">
     <!-- ===== Pacientes de la clínica ===== -->
     <aside class="card patients-card">

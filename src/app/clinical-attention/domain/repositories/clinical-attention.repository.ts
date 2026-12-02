@@ -9,10 +9,13 @@ import { RegisterPhysiologicalAssessmentCommand } from '../model/register-physio
 import { RegisterPrescriptionCommand } from '../model/register-prescription.command';
 import { RegisterTreatmentCommand } from '../model/register-treatment.command';
 import { ChangeTreatmentStatusCommand } from '../model/change-treatment-status.command';
+import { ConsultationStatus } from '../enums/consultation-status.enum';
 
 /** Every operation answers with the whole consultation, as the API does. */
 export interface ClinicalAttentionRepository {
   findByPetId(petId: number): Promise<ClinicalConsultation[]>;
+  /** Agenda of a clinic, newest first; `status` CREATED is the waiting room. */
+  findByClinicId(clinicId: number, status?: ConsultationStatus | null): Promise<ClinicalConsultation[]>;
   findById(consultationId: number): Promise<ClinicalConsultation>;
   create(command: CreateClinicalConsultationCommand): Promise<ClinicalConsultation>;
   start(consultationId: number): Promise<ClinicalConsultation>;

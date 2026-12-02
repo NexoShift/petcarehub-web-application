@@ -4,6 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { environment } from '../../../../environments/environment';
 import { errorInterceptor } from '../../../shared/infrastructure/error.interceptor';
 import { BodySystem } from '../../domain/enums/body-system.enum';
+import { ConsultationStatus } from '../../domain/enums/consultation-status.enum';
 import { DiagnosisType } from '../../domain/enums/diagnosis-type.enum';
 import { AddClinicalFindingCommand } from '../../domain/model/add-clinical-finding.command';
 import { CancelClinicalConsultationCommand } from '../../domain/model/cancel-clinical-consultation.command';
@@ -56,6 +57,32 @@ describe('HttpClinicalAttentionRepository', () => {
       .flush([consultationResponse({ id: 1 }), consultationResponse({ id: 2 })]);
 
     expect((await result).map((consultation) => consultation.id)).toEqual([1, 2]);
+  });
+
+  it('reads the clinic agenda, filtered by status when asked', async () => {
+    const waiting = repository.findByClinicId(3, ConsultationStatus.Created);
+    const request = http.expectOne(
+      (r) => r.url === consultationsUrl && r.params.get('clinicId') === '3',
+    );
+    expect(request.request.method).toBe('GET');
+    expect(request.request.params.get('status')).toBe('CREATED');
+    request.flush([consultationResponse({ id: 5 })]);
+    expect((await waiting).map((c) => c.id)).toEqual([5]);
+
+    const all = repository.findByClinicId(3);
+    const second = http.expectOne((r) => r.url === consultationsUrl);
+    expect(second.request.params.has('status')).toBe(false);
+    second.flush([]);
+    expect(await all).toEqual([]);
+  });
+
+  it('explains a 403 on the agenda of another clinic', async () => {
+    const result = failWith(repository.findByClinicId(4));
+    http.expectOne((r) => r.url === consultationsUrl).flush(
+      { status: 403, error: 'Forbidden', message: 'Not a member', path: '', timestamp: '', details: [] },
+      { status: 403, statusText: 'Forbidden' },
+    );
+    expect((await result).code).toBe(ClinicalAttentionErrorCode.NotAllowed);
   });
 
   it('reads a consultation by id', async () => {

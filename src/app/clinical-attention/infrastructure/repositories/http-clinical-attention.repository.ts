@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { firstValueFrom, Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
@@ -15,6 +15,7 @@ import { RegisterPhysiologicalAssessmentCommand } from '../../domain/model/regis
 import { RegisterPrescriptionCommand } from '../../domain/model/register-prescription.command';
 import { RegisterTreatmentCommand } from '../../domain/model/register-treatment.command';
 import { ChangeTreatmentStatusCommand } from '../../domain/model/change-treatment-status.command';
+import { ConsultationStatus } from '../../domain/enums/consultation-status.enum';
 import { ClinicalAttentionRepository } from '../../domain/repositories/clinical-attention.repository';
 import {
   ErrorContext,
@@ -30,6 +31,18 @@ export class HttpClinicalAttentionRepository implements ClinicalAttentionReposit
   async findByPetId(petId: number): Promise<ClinicalConsultation[]> {
     const url = `${environment.apiBaseUrl}/pets/${petId}/clinical-consultations`;
     const responses = await this.send(this.http.get<ClinicalConsultationResponse[]>(url));
+    return responses.map(toClinicalConsultation);
+  }
+
+  async findByClinicId(
+    clinicId: number,
+    status?: ConsultationStatus | null,
+  ): Promise<ClinicalConsultation[]> {
+    let params = new HttpParams().set('clinicId', clinicId);
+    if (status) params = params.set('status', status);
+    const responses = await this.send(
+      this.http.get<ClinicalConsultationResponse[]>(this.consultationsUrl, { params }),
+    );
     return responses.map(toClinicalConsultation);
   }
 

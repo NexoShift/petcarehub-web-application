@@ -37,6 +37,7 @@ describe('ConsultationList', () => {
   beforeEach(() => {
     repository = {
       findByPetId: vi.fn(),
+      findByClinicId: vi.fn().mockResolvedValue([]),
       findById: vi.fn(),
       create: vi.fn(),
       start: vi.fn(),
@@ -98,5 +99,32 @@ describe('ConsultationList', () => {
     expect(repository.findByPetId).toHaveBeenCalledWith(21);
     expect(find('#patient-21')!.classList).toContain('active');
     expect(find('#open-consultation-7')).not.toBeNull();
+  });
+
+  it('opens on the waiting room of the clinic and names the patients', async () => {
+    repository.findByClinicId.mockResolvedValue([
+      consultation({ id: 30, petId: 20 }),
+      consultation({ id: 31, petId: 99 }),
+    ]);
+    fixture = TestBed.createComponent(ConsultationList);
+    await settle();
+
+    expect(repository.findByClinicId).toHaveBeenCalledWith(3, 'CREATED');
+    expect(find('#agenda-filter-CREATED')!.classList).toContain('active');
+    expect(find('#agenda-row-30')!.textContent).toContain('Rocky');
+    expect(find('#agenda-row-31')!.textContent).toContain('clinicalAttention.agenda.petNumber');
+    expect(find('#agenda-open-30')!.getAttribute('href')).toBe('/consultations/30');
+  });
+
+  it('changes the agenda filter and shows an empty agenda', async () => {
+    fixture = TestBed.createComponent(ConsultationList);
+    await settle();
+    expect(find('#agenda-empty')).not.toBeNull();
+
+    find<HTMLButtonElement>('#agenda-filter-ALL')!.click();
+    await settle();
+
+    expect(repository.findByClinicId).toHaveBeenLastCalledWith(3, null);
+    expect(find('#agenda-filter-ALL')!.classList).toContain('active');
   });
 });
