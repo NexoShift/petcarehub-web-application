@@ -11,6 +11,7 @@ export enum ClinicalAttentionErrorCode {
   DiagnosisConflict = 'clinicalAttention.errors.diagnosisConflict',
   PetHasOpenConsultation = 'clinicalAttention.errors.petHasOpenConsultation',
   PetArchived = 'clinicalAttention.errors.petArchived',
+  PetNotPatient = 'clinicalAttention.errors.petNotPatient',
   TreatmentNotActive = 'clinicalAttention.errors.treatmentNotActive',
   TreatmentNotAllowed = 'clinicalAttention.errors.treatmentNotAllowed',
   SuspensionReasonRequired = 'clinicalAttention.errors.suspensionReasonRequired',
