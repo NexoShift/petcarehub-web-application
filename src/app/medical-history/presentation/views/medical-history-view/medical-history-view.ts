@@ -211,11 +211,15 @@ export class MedicalHistoryView implements OnInit {
     }
   }
 
-  /** Enlace al detalle de la consulta; el vet solo abre las de su clínica. */
+  /**
+   * Enlace al detalle de la consulta. El vet abre las de su clínica en el espacio de trabajo;
+   * las de otra clínica solo con el permiso vigente del dueño, y en solo lectura.
+   */
   protected consultationLink(entry: HistoryEntry): (string | number)[] | null {
     if (entry.consultationId === null) return null;
     if (!this.isVet()) return ['/my-consultations', entry.consultationId];
-    return entry.clinicId === this.myClinicId() ? ['/consultations', entry.consultationId] : null;
+    if (entry.clinicId === this.myClinicId()) return ['/consultations', entry.consultationId];
+    return this.accessGrant() ? ['/consultations', entry.consultationId, 'summary'] : null;
   }
 
   /** El dueño anula solo lo que él reportó; el veterinario, cualquier alergia. */

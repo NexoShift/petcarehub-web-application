@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/
 
 ## [Unreleased]
 
+## [2.2.1] - 2026-12-02
+
+### Fixed
+- **Medical History**: with the owner's access grant, a veterinarian opens the consultations of other clinics from the timeline, read-only (before, the "Ver consulta" link was hidden).
+
 ## [2.2.0] - 2026-12-02
 
 Clinic features of API 2.2.0. Nothing changes for screens that already worked with API 2.1.0.
@@ -176,7 +181,8 @@ First stable release, delivered at the end of **Sprint 1**.
 ### Changed
 - Upgraded to Angular 22.2.5, Angular Material and CDK 22.2.7, Vitest 5 and jsdom 31.
 
-[Unreleased]: https://github.com/NexoShift/petcarehub-web-application/compare/v2.2.0...develop
+[Unreleased]: https://github.com/NexoShift/petcarehub-web-application/compare/v2.2.1...develop
+[2.2.1]: https://github.com/NexoShift/petcarehub-web-application/compare/v2.2.0...v2.2.1
 [2.2.0]: https://github.com/NexoShift/petcarehub-web-application/compare/v2.1.0...v2.2.0
 [2.1.0]: https://github.com/NexoShift/petcarehub-web-application/compare/v2.0.1...v2.1.0
 [2.0.1]: https://github.com/NexoShift/petcarehub-web-application/compare/v2.0.0...v2.0.1
