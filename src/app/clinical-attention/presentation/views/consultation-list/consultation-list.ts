@@ -6,6 +6,7 @@ import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { ClinicalAttentionStore } from '../../../application/clinical-attention.store';
 import { ConsultationStatusChip } from '../../components/consultation-status-chip/consultation-status-chip';
+import { ConsultationStatus } from '../../../domain/enums/consultation-status.enum';
 import { IamStore } from '../../../../iam';
 import { ProfileApi } from '../../../../profiles/infrastructure/profile-api';
 import { Clinic } from '../../../../profiles/domain/model/clinic.entity';
@@ -13,8 +14,11 @@ import { Pet } from '../../../../profiles/domain/model/pet.entity';
 import { Icon } from '../../../../shared/presentation/components/icon/icon';
 import { PetAvatar } from '../../../../shared/presentation/components/pet-avatar/pet-avatar';
 
+/** Filters of the clinic agenda; `null` shows every consultation. */
+export type AgendaFilter = ConsultationStatus | null;
+
 /**
- * Consultations of a pet (MW-22). The veterinarian picks the patient from the clinic directory
+ * Clinic agenda (waiting room first) and consultations of a pet (MW-22). The veterinarian picks the patient from the clinic directory
  * (Profiles) and sees its consultations (Clinical Attention lists them by pet).
  */
 @Component({
@@ -46,6 +50,18 @@ export class ConsultationList implements OnInit {
   protected readonly patientsLoading = signal(true);
   protected readonly query = signal('');
   protected readonly shownPetId = signal<number | null>(null);
+  protected readonly agendaFilters: readonly AgendaFilter[] = [
+    ConsultationStatus.Created,
+    ConsultationStatus.InProgress,
+    ConsultationStatus.Completed,
+    ConsultationStatus.Cancelled,
+    null,
+  ];
+  /** The waiting room (CREATED) is what the clinic needs first. */
+  protected readonly agendaFilter = signal<AgendaFilter>(ConsultationStatus.Created);
+  private readonly petNames = computed(
+    () => new Map(this.patients().map(p => [p.id, p.name] as const)),
+  );
 
   /** Pacientes filtrados por nombre, código o raza. */
   protected readonly visiblePatients = computed(() => {
@@ -74,6 +90,25 @@ export class ConsultationList implements OnInit {
     await this.store.loadByPet(petId);
   }
 
+  protected async filterAgenda(filter: AgendaFilter): Promise<void> {
+    this.agendaFilter.set(filter);
+    await this.loadAgenda();
+  }
+
+  protected async loadAgenda(): Promise<void> {
+    const clinic = this.clinic();
+    if (clinic) await this.store.loadClinicAgenda(clinic.id, this.agendaFilter());
+  }
+
+  /** Name of the pet if it is still a patient; otherwise null and the view shows its number. */
+  protected petName(petId: number): string | null {
+    return this.petNames().get(petId) ?? null;
+  }
+
+  protected filterKey(filter: AgendaFilter): string {
+    return filter ?? 'ALL';
+  }
+
   protected onQuery(event: Event): void {
     this.query.set((event.target as HTMLInputElement).value);
   }
@@ -87,6 +122,7 @@ export class ConsultationList implements OnInit {
     this.profiles.getClinicByAccountId(user.accountId).subscribe({
       next: clinic => {
         this.clinic.set(clinic);
+        void this.loadAgenda();
         this.profiles.getPatientsByClinicId(clinic.id).subscribe({
           next: pets => {
             this.patients.set(pets);
