@@ -130,6 +130,9 @@
                       {{ 'clinicalAttention.treatments.from' | translate: { start: (x.treatment.startDate | date: 'dd/MM/yyyy') } }}
                     }
                   </p>
+                  @if (x.treatment.statusReason) {
+                    <p class="tx-meta" [id]="'past-treatment-reason-' + x.treatment.id">{{ x.treatment.statusReason }}</p>
+                  }
                 </li>
               }
             </ul>

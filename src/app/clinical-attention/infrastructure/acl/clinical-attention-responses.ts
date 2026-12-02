@@ -54,6 +54,10 @@ export interface TreatmentResponse {
   status: string;
   prescribedByVeterinarianId: number;
   createdAt: string;
+  /** API 2.2.0 */
+  statusReason?: string | null;
+  statusChangedAt?: string | null;
+  statusChangedByVeterinarianId?: number | null;
 }
 
 export interface MedicationResponse {

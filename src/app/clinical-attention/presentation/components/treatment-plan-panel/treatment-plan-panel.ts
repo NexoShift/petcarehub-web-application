@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, effect, inject, input, output, untracked } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, output, signal, untracked } from '@angular/core';
 import { FormArray, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
@@ -11,6 +11,8 @@ import { ClinicalConsultation } from '../../../domain/model/clinical-consultatio
 import { CLINICAL_FIELD_LIMITS } from '../../../domain/model/clinical-field-limits';
 import { PrescriptionInput } from '../../../domain/model/register-prescription.command';
 import { TreatmentInput } from '../../../domain/model/register-treatment.command';
+import { TreatmentStatusAction, TreatmentStatusInput } from '../../../domain/model/change-treatment-status.command';
+import { Treatment } from '../../../domain/model/treatment.entity';
 
 const today = (): string => {
   const d = new Date();
@@ -46,9 +48,18 @@ export class TreatmentPlanPanel {
   readonly editable = input(true);
   readonly treatmentSubmitted = output<TreatmentInput>();
   readonly prescriptionSubmitted = output<PrescriptionInput>();
+  /** Veterinarian of the clinic: may complete or suspend active treatments (API 2.2.0). */
+  readonly canChangeStatus = input(false);
+  readonly treatmentStatusChanged = output<TreatmentStatusInput>();
 
   protected readonly limits = CLINICAL_FIELD_LIMITS;
   protected readonly canEdit = computed(() => this.editable() && this.consultation().canPrescribe);
+
+  /** Active treatment whose status is being changed, and how. */
+  protected readonly statusChange = signal<{ treatmentId: number; action: TreatmentStatusAction } | null>(null);
+  protected readonly showStatusActions = computed(
+    () => this.canChangeStatus() && this.consultation().canChangeTreatmentStatus,
+  );
   protected readonly today = today();
 
   private readonly fb = inject(FormBuilder).nonNullable;
@@ -59,6 +70,8 @@ export class TreatmentPlanPanel {
     startDate: [today(), Validators.required],
     endDate: [''],
   });
+
+  protected readonly statusReason = this.fb.control('', Validators.maxLength(CLINICAL_FIELD_LIMITS.treatmentStatusReason));
 
   protected readonly prescriptionForm = this.fb.group({
     generalInstruction: ['', Validators.maxLength(CLINICAL_FIELD_LIMITS.prescriptionInstruction)],
@@ -79,6 +92,14 @@ export class TreatmentPlanPanel {
       this.treatmentCount();
       untracked(() => this.treatmentForm.reset({ description: '', instruction: '', startDate: today(), endDate: '' }));
     });
+    // The consultation came back from the API: the change was saved (or the panel was reloaded)
+    effect(() => {
+      this.consultation();
+      untracked(() => {
+        this.statusChange.set(null);
+        this.statusReason.reset('');
+      });
+    });
     effect(() => {
       this.prescriptionCount();
       untracked(() => {
@@ -92,6 +113,30 @@ export class TreatmentPlanPanel {
   protected get endBeforeStart(): boolean {
     const { startDate, endDate } = this.treatmentForm.getRawValue();
     return !!endDate && !!startDate && endDate < startDate;
+  }
+
+  protected startStatusChange(treatment: Treatment, action: TreatmentStatusAction): void {
+    this.statusReason.reset('');
+    this.statusChange.set({ treatmentId: treatment.id, action });
+  }
+
+  protected cancelStatusChange(): void {
+    this.statusChange.set(null);
+  }
+
+  /** Suspending needs a reason; completing does not. */
+  protected get reasonMissing(): boolean {
+    return this.statusChange()?.action === 'suspend' && this.statusReason.value.trim() === '';
+  }
+
+  protected confirmStatusChange(): void {
+    const change = this.statusChange();
+    if (!change) return;
+    if (this.reasonMissing || this.statusReason.invalid) {
+      this.statusReason.markAsTouched();
+      return;
+    }
+    this.treatmentStatusChanged.emit({ ...change, reason: this.statusReason.value });
   }
 
   protected addMedication(): void {

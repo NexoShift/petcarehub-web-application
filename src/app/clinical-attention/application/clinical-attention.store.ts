@@ -13,6 +13,7 @@ import { RegisterDiagnosisCommand } from '../domain/model/register-diagnosis.com
 import { RegisterPhysiologicalAssessmentCommand } from '../domain/model/register-physiological-assessment.command';
 import { RegisterPrescriptionCommand } from '../domain/model/register-prescription.command';
 import { RegisterTreatmentCommand } from '../domain/model/register-treatment.command';
+import { ChangeTreatmentStatusCommand } from '../domain/model/change-treatment-status.command';
 import { CLINICAL_ATTENTION_REPOSITORY } from '../infrastructure/repositories/clinical-attention.token';
 
 type Status = 'idle' | 'loading' | 'saving' | 'loaded' | 'error';
@@ -92,6 +93,10 @@ export class ClinicalAttentionStore {
 
   registerTreatment(command: RegisterTreatmentCommand): Promise<boolean> {
     return this.save(() => this.repository.registerTreatment(command));
+  }
+
+  changeTreatmentStatus(command: ChangeTreatmentStatusCommand): Promise<boolean> {
+    return this.save(() => this.repository.changeTreatmentStatus(command));
   }
 
   registerPrescription(command: RegisterPrescriptionCommand): Promise<boolean> {

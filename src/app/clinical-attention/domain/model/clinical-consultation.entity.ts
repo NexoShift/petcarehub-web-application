@@ -121,6 +121,14 @@ export class ClinicalConsultation {
     return this.isInProgress;
   }
 
+  /**
+   * API 2.2.0: an active treatment can be completed or suspended by any veterinarian of the
+   * clinic, also after the consultation was completed. Not in a cancelled consultation.
+   */
+  get canChangeTreatmentStatus(): boolean {
+    return this.status !== ConsultationStatus.Cancelled;
+  }
+
   get hasTreatmentPlan(): boolean {
     return this.treatments.length > 0 || this.prescriptions.length > 0;
   }

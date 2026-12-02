@@ -11,7 +11,14 @@ export class Treatment {
     readonly status: TreatmentStatus,
     readonly prescribedByVeterinarianId: number,
     readonly createdAt: Date,
+    /** API 2.2.0: why it was completed or suspended, and when. */
+    readonly statusReason: string | null = null,
+    readonly statusChangedAt: Date | null = null,
   ) {}
+
+  get isActive(): boolean {
+    return this.status === TreatmentStatus.Active;
+  }
 
   /** Vigente hoy: activo, ya empezó y no terminó (fechas en formato ISO, comparables como texto). */
   isCurrentOn(today: string): boolean {
